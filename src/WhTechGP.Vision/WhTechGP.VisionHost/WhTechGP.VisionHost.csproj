@@ -1,0 +1,173 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <OutputType>Library</OutputType>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>9.0</LangVersion>
+    <AssemblyName>VM.Start</AssemblyName>
+    <RootNamespace>VM.Start</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableUnsafeBinaryFormatterSerialization>true</EnableUnsafeBinaryFormatterSerialization>
+    <!-- 库工程默认不复制 NuGet 包程序集；本工程作为 GP 插件独立部署到 Plugins 目录，
+         NLog / Newtonsoft.Json / SQLite / IO.Ports / Management 必须随插件一起复制 -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <NoWarn>CS0618;CS8632;CS0168;CS0219;CS0649;SYSLIB0011;SYSLIB0004;CA1416;NU1701</NoWarn>
+    <GenerateTemporaryAssembly>false</GenerateTemporaryAssembly>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 反编译残留文件：原 net472 工程编译清单（246 项）中从未包含，XAML 亦不引用，保持原状排除 -->
+    <Compile Remove="Assets\Converter\EnumToBool.cs" />
+    <Compile Remove="Assets\Converter\IsNullConverter.cs" />
+    <Compile Remove="Models\SystemPoints.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\**\*.png" />
+    <Resource Include="Assets\**\*.ttf" />
+    <Resource Include="Assets\**\*.bmp" />
+    <Resource Include="VM.ico" />
+    <None Include="NLog.config" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\OpenCvDotNet\OpenCvDotNet.csproj" />
+    <ProjectReference Include="..\WhTechGP.VM.OpenCv\WhTechGP.VM.OpenCv.csproj" />
+    <ProjectReference Include="..\EventMgrLib\EventMgrLib.csproj" />
+    <ProjectReference Include="..\ICSharpCode.AvalonEdit\ICSharpCode.AvalonEdit.csproj" />
+    <ProjectReference Include="..\ICSharpCode.CodeCompletion\ICSharpCode.CodeCompletion.csproj" />
+    <!-- WhTechGP 平台接入：IPlugin/IMenuContributor/IMenuActionRegistry/DockPaneDefinition/平台服务 -->
+    <ProjectReference Include="..\..\..\src\WhTechGP.Application\WhTechGP.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\WhTechGP.Docking\WhTechGP.Docking.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="AvalonDock">
+      <HintPath>..\libs\AvalonDock.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="AvalonDock.Themes.VS2013">
+      <HintPath>..\libs\AvalonDock.Themes.VS2013.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="MahApps.Metro">
+      <HintPath>..\libs\MahApps.Metro.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="ControlzEx">
+      <HintPath>..\libs\ControlzEx.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="HandyControl">
+      <HintPath>..\libs\HandyControl.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="HslCommunication">
+      <HintPath>..\libs\HslCommunication.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="NModbus">
+      <HintPath>..\libs\NModbus.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="ScottPlot">
+      <HintPath>..\libs\ScottPlot.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="ScottPlot.WPF">
+      <HintPath>..\libs\ScottPlot.WPF.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="WPFLocalizeExtension">
+      <HintPath>..\libs\WPFLocalizeExtension.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="XAMLMarkupExtensions">
+      <HintPath>..\libs\XAMLMarkupExtensions.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Microsoft.Xaml.Behaviors">
+      <HintPath>..\libs\Microsoft.Xaml.Behaviors.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="ICSharpCode.MyScript">
+      <HintPath>..\libs\ICSharpCode.MyScript.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Interop.IWshRuntimeLibrary">
+      <HintPath>..\libs\Interop.IWshRuntimeLibrary.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="ICSharpCode.NRefactory">
+      <HintPath>..\libs\ICSharpCode.NRefactory.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="ICSharpCode.NRefactory.CSharp">
+      <HintPath>..\libs\ICSharpCode.NRefactory.CSharp.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="ICSharpCode.NRefactory.Cecil">
+      <HintPath>..\libs\ICSharpCode.NRefactory.Cecil.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="IKVM.Reflection">
+      <HintPath>..\libs\IKVM.Reflection.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Mono.Cecil">
+      <HintPath>..\libs\Mono.Cecil.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="ICSharpCode.WpfDesign">
+      <HintPath>..\libs\ICSharpCode.WpfDesign.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="ICSharpCode.WpfDesign.XamlDom">
+      <HintPath>..\libs\ICSharpCode.WpfDesign.XamlDom.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="ICSharpCode.WpfDesign.Designer">
+      <HintPath>..\libs\ICSharpCode.WpfDesign.Designer.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="ICSharpCode.WpfDesign.Designer.ExpressionBlendInteractionAddon">
+      <HintPath>..\libs\ICSharpCode.WpfDesign.Designer.ExpressionBlendInteractionAddon.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="NLog" Version="5.3.4" />
+    <PackageReference Include="System.Data.SQLite.Core" Version="1.0.118" />
+    <PackageReference Include="System.IO.Ports" Version="8.0.0" />
+    <PackageReference Include="System.Management" Version="8.0.0" />
+  </ItemGroup>
+
+  <!--
+    视觉插件以独立 DLL 部署到宿主 Plugins 目录，Presentation 工程不会替我们复制它。
+    以前每次改完视觉代码都要手工 copy，一忘就跑旧 DLL（表现为「改了没效果」）。
+    生成成功后直接同步，SourceFiles 用 $(TargetPath) 保证取到的就是本次产物。
+    目标路径跟随 $(Configuration)/$(TargetFramework)，Debug/Release 各自落到对应目录。
+  -->
+  <Target Name="DeployVisionHostToPresentation" AfterTargets="Build">
+    <PropertyGroup>
+      <VisionHostPluginsDir>$(MSBuildProjectDirectory)\..\..\WhTechGP.Presentation\bin\$(Configuration)\$(TargetFramework)\Plugins\</VisionHostPluginsDir>
+    </PropertyGroup>
+    <MakeDir Directories="$(VisionHostPluginsDir)" />
+    <Message Importance="high" Text="[VisionHost] 已部署 $(TargetFileName) → $(VisionHostPluginsDir)" />
+    <Copy SourceFiles="$(TargetPath)"
+          DestinationFolder="$(VisionHostPluginsDir)"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

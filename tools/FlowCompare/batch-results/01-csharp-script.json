@@ -1,0 +1,26 @@
+﻿{
+  "tag": "01-csharp-script",
+  "vm": "01-csharp-script.vm",
+  "image": "x.png",
+  "modules": [
+    {"name": "C#脚本", "status": "OK", "elapsedMs": "1", "type": "Plugin.CSharpScript.ViewModels.CSharpScriptViewModel"}
+  ],
+  "outputs": {
+    "C#脚本": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "1", "type": "int", "note": ""}
+    }
+  },
+  "globals": {
+    "int0": {"value": null, "type": "int"},
+    "int1": {"value": null, "type": "int"},
+    "int2": {"value": null, "type": "int"},
+    "double0": {"value": null, "type": "double"},
+    "double1": {"value": null, "type": "double"},
+    "double2": {"value": null, "type": "double"},
+    "bool0": {"value": null, "type": "bool"},
+    "bool1": {"value": null, "type": "bool"},
+    "string0": {"value": null, "type": "string"},
+    "string1": {"value": null, "type": "string"}
+  }
+}

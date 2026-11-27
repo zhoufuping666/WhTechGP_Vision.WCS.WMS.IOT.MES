@@ -1,0 +1,534 @@
+{
+ "01_template_match": [
+  {
+   "name": "chip_01",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\01_template_match\\chip_01.jpg",
+   "width": 1024,
+   "height": 791,
+   "category": "01_template_match",
+   "template": {
+    "row1": 191,
+    "col1": 576,
+    "row2": 412,
+    "col2": 797
+   },
+   "search": {
+    "row1": 0,
+    "col1": 0,
+    "row2": 791,
+    "col2": 1024
+   },
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\01_template_match\\chip_01.png",
+   "tplPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\01_template_match\\chip_01_tpl.png"
+  },
+  {
+   "name": "gear_01",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\01_template_match\\gear_01.jpg",
+   "width": 1024,
+   "height": 683,
+   "category": "01_template_match",
+   "template": {
+    "row1": 116,
+    "col1": 539,
+    "row2": 307,
+    "col2": 730
+   },
+   "search": {
+    "row1": 0,
+    "col1": 0,
+    "row2": 683,
+    "col2": 1024
+   },
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\01_template_match\\gear_01.png",
+   "tplPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\01_template_match\\gear_01_tpl.png"
+  }
+ ],
+ "02_circle_measure": [
+  {
+   "name": "washer_1",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\02_circle_measure\\washer_1.png",
+   "width": 183,
+   "height": 175,
+   "category": "02_circle_measure",
+   "circles": [
+    {
+     "cx": 91,
+     "cy": 87,
+     "r": 58
+    },
+    {
+     "cx": 91,
+     "cy": 87,
+     "r": 28
+    }
+   ],
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\02_circle_measure\\washer_1.png"
+  },
+  {
+   "name": "washer_2",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\02_circle_measure\\washer_2.png",
+   "width": 185,
+   "height": 176,
+   "category": "02_circle_measure",
+   "circles": [
+    {
+     "cx": 90,
+     "cy": 88,
+     "r": 58
+    },
+    {
+     "cx": 90,
+     "cy": 88,
+     "r": 28
+    }
+   ],
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\02_circle_measure\\washer_2.png"
+  },
+  {
+   "name": "washer_3",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\02_circle_measure\\washer_3.png",
+   "width": 194,
+   "height": 187,
+   "category": "02_circle_measure",
+   "circles": [
+    {
+     "cx": 93,
+     "cy": 93,
+     "r": 62
+    },
+    {
+     "cx": 93,
+     "cy": 93,
+     "r": 30
+    }
+   ],
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\02_circle_measure\\washer_3.png"
+  },
+  {
+   "name": "washer_4",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\02_circle_measure\\washer_4.png",
+   "width": 182,
+   "height": 186,
+   "category": "02_circle_measure",
+   "circles": [
+    {
+     "cx": 93,
+     "cy": 91,
+     "r": 62
+    },
+    {
+     "cx": 93,
+     "cy": 91,
+     "r": 30
+    }
+   ],
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\02_circle_measure\\washer_4.png"
+  },
+  {
+   "name": "washer_5",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\02_circle_measure\\washer_5.png",
+   "width": 194,
+   "height": 188,
+   "category": "02_circle_measure",
+   "circles": [
+    {
+     "cx": 94,
+     "cy": 92,
+     "r": 62
+    },
+    {
+     "cx": 94,
+     "cy": 92,
+     "r": 30
+    }
+   ],
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\02_circle_measure\\washer_5.png"
+  },
+  {
+   "name": "washer_6",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\02_circle_measure\\washer_6.png",
+   "width": 183,
+   "height": 185,
+   "category": "02_circle_measure",
+   "circles": [
+    {
+     "cx": 93,
+     "cy": 90,
+     "r": 62
+    },
+    {
+     "cx": 93,
+     "cy": 90,
+     "r": 30
+    }
+   ],
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\02_circle_measure\\washer_6.png"
+  }
+ ],
+ "03_line_measure": [
+  {
+   "name": "ruler_01",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\03_line_measure\\ruler_01.jpg",
+   "width": 1024,
+   "height": 768,
+   "category": "03_line_measure",
+   "line": {
+    "x1": 264,
+    "y1": 579,
+    "x2": 284,
+    "y2": 1
+   },
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\03_line_measure\\ruler_01.png"
+  },
+  {
+   "name": "ruler_02_crop",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\03_line_measure\\ruler_02_crop.jpg",
+   "width": 1350,
+   "height": 300,
+   "category": "03_line_measure",
+   "line": {
+    "x1": 687,
+    "y1": 30,
+    "x2": 1089,
+    "y2": 2
+   },
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\03_line_measure\\ruler_02_crop.png"
+  }
+ ],
+ "04_rect_measure": [
+  {
+   "name": "pcb_01",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\04_rect_measure\\pcb_01.jpg",
+   "width": 1023,
+   "height": 625,
+   "category": "04_rect_measure",
+   "rect": {
+    "row1": 125,
+    "col1": 204,
+    "row2": 500,
+    "col2": 818
+   },
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\04_rect_measure\\pcb_01.png"
+  },
+  {
+   "name": "pcb_corner_01",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\04_rect_measure\\pcb_corner_01.jpg",
+   "width": 1024,
+   "height": 1024,
+   "category": "04_rect_measure",
+   "rect": {
+    "row1": 204,
+    "col1": 204,
+    "row2": 819,
+    "col2": 819
+   },
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\04_rect_measure\\pcb_corner_01.png"
+  }
+ ],
+ "05_qrcode": [
+  {
+   "name": "qr_code_01",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\05_qrcode\\qr_code_01.jpg",
+   "width": 820,
+   "height": 520,
+   "category": "05_qrcode",
+   "qr": {
+    "row1": 155,
+    "col1": 140,
+    "row2": 365,
+    "col2": 350
+   },
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\05_qrcode\\qr_code_01.png",
+   "tplPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\05_qrcode\\qr_code_01_tpl.png",
+   "qrText": "WHTECH-PN-A1234-SN20261126A017"
+  },
+  {
+   "name": "qr_crop",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\05_qrcode\\qr_crop.png",
+   "width": 760,
+   "height": 700,
+   "category": "05_qrcode",
+   "qr": {
+    "row1": 183,
+    "col1": 213,
+    "row2": 516,
+    "col2": 546
+   },
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\05_qrcode\\qr_crop.png",
+   "tplPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\05_qrcode\\qr_crop_tpl.png",
+   "qrText": "WHTECH-PN-B7788-SN20261126B092"
+  },
+  {
+   "name": "qr_label",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\05_qrcode\\qr_label.jpg",
+   "width": 900,
+   "height": 560,
+   "category": "05_qrcode",
+   "qr": {
+    "row1": 157,
+    "col1": 180,
+    "row2": 402,
+    "col2": 425
+   },
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\05_qrcode\\qr_label.png",
+   "tplPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\05_qrcode\\qr_label_tpl.png",
+   "qrText": "WHTECH-PN-T0549-SN20261126001"
+  }
+ ],
+ "06_blob_count": [
+  {
+   "name": "nut_array",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\06_blob_count\\nut_array.png",
+   "width": 1300,
+   "height": 960,
+   "category": "06_blob_count",
+   "blob": {
+    "count": 20,
+    "otsu": 125,
+    "polarity": "bright",
+    "areas": [
+     5948,
+     5902,
+     5764,
+     5542,
+     5279,
+     5110,
+     5098,
+     5078,
+     5031,
+     4867,
+     4861,
+     4859,
+     4775,
+     4737,
+     4727,
+     4513,
+     4501,
+     4489,
+     4427,
+     4421
+    ]
+   },
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\06_blob_count\\nut_array.png"
+  },
+  {
+   "name": "round_parts_tray",
+   "source": "synthetic",
+   "width": 1200,
+   "height": 900,
+   "category": "06_blob_count",
+   "blob": {
+    "count": 12,
+    "otsu": 125,
+    "polarity": "bright",
+    "areas": []
+   },
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim/06_blob_count/round_parts_tray.png"
+  }
+ ],
+ "07_defect": [
+  {
+   "name": "scratch_01",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\07_defect\\scratch_01.jpg",
+   "width": 1024,
+   "height": 768,
+   "category": "07_defect",
+   "defect": {
+    "row1": 78,
+    "col1": 343,
+    "row2": 293,
+    "col2": 558
+   },
+   "blob": {
+    "count": 1,
+    "otsu": 117,
+    "polarity": "bright",
+    "areas": [
+     272156
+    ]
+   },
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\07_defect\\scratch_01.png",
+   "tplPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\07_defect\\scratch_01_tpl.png"
+  },
+  {
+   "name": "scratch_02",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\07_defect\\scratch_02.jpg",
+   "width": 1024,
+   "height": 683,
+   "category": "07_defect",
+   "defect": {
+    "row1": 304,
+    "col1": 445,
+    "row2": 495,
+    "col2": 636
+   },
+   "blob": {
+    "count": 0,
+    "otsu": 99,
+    "polarity": "bright",
+    "areas": []
+   },
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\07_defect\\scratch_02.png",
+   "tplPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\07_defect\\scratch_02_tpl.png"
+  }
+ ],
+ "08_pipe_wall": [
+  {
+   "name": "pipe_end_01",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\08_pipe_wall\\pipe_end_01.jpg",
+   "width": 1024,
+   "height": 768,
+   "category": "08_pipe_wall",
+   "circles": [
+    {
+     "cx": 519,
+     "cy": 421,
+     "r": 316
+    },
+    {
+     "cx": 519,
+     "cy": 421,
+     "r": 94
+    }
+   ],
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\08_pipe_wall\\pipe_end_01.png"
+  }
+ ],
+ "09_mark": [
+  {
+   "name": "mark_01",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\09_mark\\mark_01.jpg",
+   "width": 768,
+   "height": 576,
+   "category": "09_mark",
+   "template": {
+    "row1": 379,
+    "col1": 379,
+    "row2": 540,
+    "col2": 540
+   },
+   "search": {
+    "row1": 0,
+    "col1": 0,
+    "row2": 576,
+    "col2": 768
+   },
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\09_mark\\mark_01.png",
+   "tplPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\09_mark\\mark_01_tpl.png"
+  },
+  {
+   "name": "mark_02",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\09_mark\\mark_02.jpg",
+   "width": 768,
+   "height": 576,
+   "category": "09_mark",
+   "template": {
+    "row1": 299,
+    "col1": 539,
+    "row2": 460,
+    "col2": 700
+   },
+   "search": {
+    "row1": 0,
+    "col1": 0,
+    "row2": 576,
+    "col2": 768
+   },
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\09_mark\\mark_02.png",
+   "tplPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\09_mark\\mark_02_tpl.png"
+  },
+  {
+   "name": "mark_03",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\09_mark\\mark_03.jpg",
+   "width": 768,
+   "height": 576,
+   "category": "09_mark",
+   "template": {
+    "row1": 210,
+    "col1": 195,
+    "row2": 330,
+    "col2": 315
+   },
+   "search": {
+    "row1": 0,
+    "col1": 0,
+    "row2": 576,
+    "col2": 768
+   },
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\09_mark\\mark_03.png",
+   "tplPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\09_mark\\mark_03_tpl.png"
+  }
+ ],
+ "10_calibration": [
+  {
+   "name": "checkerboard_01",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\10_calibration\\checkerboard_01.jpg",
+   "width": 1024,
+   "height": 683,
+   "category": "10_calibration",
+   "template": {
+    "row1": 22,
+    "col1": 304,
+    "row2": 213,
+    "col2": 495
+   },
+   "search": {
+    "row1": 0,
+    "col1": 0,
+    "row2": 683,
+    "col2": 1024
+   },
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\10_calibration\\checkerboard_01.png",
+   "tplPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\10_calibration\\checkerboard_01_tpl.png",
+   "module": "line",
+   "line": {
+    "x1": 541,
+    "y1": 20,
+    "x2": 541,
+    "y2": 663
+   }
+  },
+  {
+   "name": "circle_plate_01",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\10_calibration\\circle_plate_01.jpg",
+   "width": 1280,
+   "height": 1024,
+   "category": "10_calibration",
+   "template": {
+    "row1": 247,
+    "col1": 247,
+    "row2": 533,
+    "col2": 533
+   },
+   "search": {
+    "row1": 0,
+    "col1": 0,
+    "row2": 1024,
+    "col2": 1280
+   },
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\10_calibration\\circle_plate_01.png",
+   "tplPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\10_calibration\\circle_plate_01_tpl.png"
+  },
+  {
+   "name": "circle_plate_02",
+   "source": "D:/WorkBuddy/WhTechGP/demo-assets/real\\10_calibration\\circle_plate_02.jpg",
+   "width": 1280,
+   "height": 1024,
+   "category": "10_calibration",
+   "template": {
+    "row1": 247,
+    "col1": 602,
+    "row2": 533,
+    "col2": 888
+   },
+   "search": {
+    "row1": 0,
+    "col1": 0,
+    "row2": 1024,
+    "col2": 1280
+   },
+   "simPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\10_calibration\\circle_plate_02.png",
+   "tplPath": "D:/WorkBuddy/WhTechGP/demo-assets/sim\\10_calibration\\circle_plate_02_tpl.png"
+  }
+ ]
+}

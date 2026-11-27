@@ -1,0 +1,12 @@
+﻿{
+  "tag": "03-test",
+  "vm": "03-test.vm",
+  "image": "x.png",
+  "modules": [
+    {"name": "采集图像", "status": "OK", "elapsedMs": "0", "type": "Plugin.GrabImage.ViewModels.GrabImageViewModel"}
+  ],
+  "outputs": {
+  },
+  "globals": {
+  }
+}

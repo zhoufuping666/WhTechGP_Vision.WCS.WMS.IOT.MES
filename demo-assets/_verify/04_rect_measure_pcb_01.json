@@ -1,0 +1,29 @@
+﻿{
+  "tag": "04_rect_measure_pcb_01",
+  "vm": "04_rect_measure_pcb_01.vm",
+  "image": "pcb_01.png",
+  "modules": [
+    {"name": "采集图像", "status": "OK", "elapsedMs": "636", "type": "Plugin.GrabImage.ViewModels.GrabImageViewModel"},
+    {"name": "矩形测量", "status": "OK", "elapsedMs": "22", "type": "Plugin.MeasureRect.ViewModels.MeasureRectViewModel"}
+  ],
+  "outputs": {
+    "采集图像": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "636", "type": "int", "note": ""},
+      "图像": {"value": "<VM.OpenCv.Config.RImage>", "type": "CvImage", "note": ""}
+    },
+    "矩形测量": {
+      "测量矩形": {"value": "<VM.OpenCv.Model.ROIRectangle2>", "type": "object", "note": ""},
+      "中心X": {"value": "509.2062", "type": "double", "note": ""},
+      "中心Y": {"value": "312.0042", "type": "double", "note": ""},
+      "长边l1": {"value": "179.2937", "type": "double", "note": ""},
+      "短边l2": {"value": "312.8447", "type": "double", "note": ""},
+      "角度(Phi)": {"value": "-0.0001", "type": "double", "note": ""},
+      "角度(Deg)": {"value": "-0.005729577951308233", "type": "double", "note": ""},
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "22", "type": "int", "note": ""}
+    }
+  },
+  "globals": {
+  }
+}

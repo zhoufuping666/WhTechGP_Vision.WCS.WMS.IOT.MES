@@ -1,0 +1,119 @@
+<UserControl x:Class="WhTechGP.Docking.Views.DockWorkspaceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:dock="clr-namespace:WhTechGP.Docking"
+             xmlns:conv="clr-namespace:WhTechGP.Docking.Converters"
+             xmlns:behaviors="clr-namespace:WhTechGP.Docking.Behaviors"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:xcad="clr-namespace:AvalonDock;assembly=AvalonDock"
+             xmlns:xcadLayout="clr-namespace:AvalonDock.Layout;assembly=AvalonDock"
+             xmlns:xcadControls="clr-namespace:AvalonDock.Controls;assembly=AvalonDock"
+             xmlns:xcadConv="clr-namespace:AvalonDock.Converters;assembly=AvalonDock"
+             xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+             mc:Ignorable="d"
+             d:DesignHeight="450" d:DesignWidth="800">
+
+    <UserControl.Resources>
+        <conv:ActiveDocumentConverter x:Key="ActiveDocumentConverter" />
+        <conv:StringToPackIconKindConverter x:Key="StringToPackIconKindConverter" />
+        <conv:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
+        <xcadConv:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+
+        <!-- 文档/停靠面板标题模板 -->
+        <DataTemplate x:Key="PaneHeaderTemplate">
+            <StackPanel Orientation="Horizontal" Margin="2,0">
+                <materialDesign:PackIcon Kind="{Binding IconKind, Converter={StaticResource StringToPackIconKindConverter}}"
+                                         Width="16" Height="16"
+                                         VerticalAlignment="Center"
+                                         Visibility="{Binding IconKind, Converter={StaticResource NullToVisibilityConverter}}" />
+                <TextBlock Text="{Binding Title}"
+                           ToolTip="{Binding TitleToolTip}"
+                           Margin="6,0,0,0"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid Background="{DynamicResource Gp.Brush.Page}">
+        <xcad:DockingManager x:Name="DockManager"
+                             DataContext="{Binding}"
+                             FontSize="{Binding FontSize}"
+                             Background="{DynamicResource Gp.Brush.Page}"
+                             DocumentsSource="{Binding Documents}"
+                             AnchorablesSource="{Binding Anchorables}"
+                             ActiveContent="{Binding ActiveDocument, Mode=TwoWay, Converter={StaticResource ActiveDocumentConverter}}"
+                             Theme="{Binding AvalonDockTheme, Mode=OneWay}"
+                             GridSplitterWidth="6"
+                             GridSplitterHeight="6"
+                             DocumentHeaderTemplate="{StaticResource PaneHeaderTemplate}"
+                             AnchorableHeaderTemplate="{StaticResource PaneHeaderTemplate}">
+
+            <i:Interaction.Behaviors>
+                <behaviors:DockingManagerBehavior AutoSave="True" AutoRestore="True" />
+            </i:Interaction.Behaviors>
+
+            <xcad:DockingManager.LayoutItemTemplateSelector>
+                <dock:PanesTemplateSelector />
+            </xcad:DockingManager.LayoutItemTemplateSelector>
+
+            <xcad:DockingManager.LayoutItemContainerStyleSelector>
+                <dock:PanesStyleSelector>
+                    <dock:PanesStyleSelector.AnchorableStyle>
+                        <Style TargetType="{x:Type xcadControls:LayoutAnchorableItem}">
+                            <Setter Property="Title" Value="{Binding Model.Title}" />
+                            <Setter Property="ToolTip" Value="{Binding Model.TitleToolTip}" />
+                            <Setter Property="IconSource" Value="{Binding Model.IconSource}" />
+                            <Setter Property="ContentId" Value="{Binding Model.ContentId}" />
+                            <Setter Property="IsSelected" Value="{Binding Model.IsSelected, Mode=TwoWay}" />
+                            <Setter Property="IsActive" Value="{Binding Model.IsActive, Mode=TwoWay}" />
+                            <Setter Property="CanClose" Value="{Binding Model.CanClose, Mode=TwoWay}" />
+                            <Setter Property="CanHide" Value="{Binding Model.CanHide, Mode=TwoWay}" />
+                            <Setter Property="CanFloat" Value="{Binding Model.CanFloat, Mode=TwoWay}" />
+                            <Setter Property="Visibility"
+                                    Value="{Binding Model.IsVisible, Mode=TwoWay, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter={x:Static Visibility.Hidden}}" />
+                        </Style>
+                    </dock:PanesStyleSelector.AnchorableStyle>
+                    <dock:PanesStyleSelector.DocumentStyle>
+                        <Style TargetType="{x:Type xcadControls:LayoutItem}">
+                            <Setter Property="Title" Value="{Binding Model.Title}" />
+                            <Setter Property="ToolTip" Value="{Binding Model.TitleToolTip}" />
+                            <Setter Property="IconSource" Value="{Binding Model.IconSource}" />
+                            <Setter Property="ContentId" Value="{Binding Model.ContentId}" />
+                            <Setter Property="CloseCommand" Value="{Binding Model.CloseCommand}" />
+                            <Setter Property="IsSelected" Value="{Binding Model.IsSelected, Mode=TwoWay}" />
+                            <Setter Property="IsActive" Value="{Binding Model.IsActive, Mode=TwoWay}" />
+                            <Setter Property="CanClose" Value="{Binding Model.CanClose, Mode=TwoWay}" />
+                            <Setter Property="Visibility"
+                                    Value="{Binding Model.IsVisible, Mode=TwoWay, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter={x:Static Visibility.Hidden}}" />
+                        </Style>
+                    </dock:PanesStyleSelector.DocumentStyle>
+                </dock:PanesStyleSelector>
+            </xcad:DockingManager.LayoutItemContainerStyleSelector>
+
+            <xcad:DockingManager.LayoutUpdateStrategy>
+                <dock:LayoutInitializer />
+            </xcad:DockingManager.LayoutUpdateStrategy>
+
+            <xcadLayout:LayoutRoot>
+                <xcadLayout:LayoutPanel Orientation="Vertical">
+                    <xcadLayout:LayoutAnchorablePane x:Name="TopPane" Name="TopPane" DockHeight="160" />
+                    <xcadLayout:LayoutPanel Orientation="Horizontal">
+                        <xcadLayout:LayoutAnchorablePane x:Name="LeftPane" Name="LeftPane" DockWidth="260" />
+                        <xcadLayout:LayoutAnchorablePane x:Name="LeftPane2" Name="LeftPane2" DockWidth="300" />
+                        <xcadLayout:LayoutPanel Orientation="Vertical">
+                            <!-- ShowHeader=False：文档页签由宿主 MainWindow 的 TagsView 统一承载。
+                                 AvalonDock 自带的那条页签在视觉上与文档要求的 TagsView 不是一套，
+                                 留着会出现「两条标签栏」，所以这里关掉，只保留内容承载能力。 -->
+                            <xcadLayout:LayoutDocumentPane x:Name="MainDocumentPane" ShowHeader="False" />
+                            <xcadLayout:LayoutAnchorablePane x:Name="BottomPane" Name="BottomPane" DockHeight="220" />
+                        </xcadLayout:LayoutPanel>
+                        <xcadLayout:LayoutAnchorablePane x:Name="RightPane" Name="RightPane" DockWidth="320" />
+                    </xcadLayout:LayoutPanel>
+                </xcadLayout:LayoutPanel>
+            </xcadLayout:LayoutRoot>
+        </xcad:DockingManager>
+    </Grid>
+</UserControl>

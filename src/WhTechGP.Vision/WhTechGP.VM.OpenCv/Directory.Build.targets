@@ -1,0 +1,18 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!--
+    仅用于 dotnet SDK(Core MSBuild) 编译本旧式 .NET Framework 4.7.2 项目。
+    VM.Halcon 的 VMHWindowControl.resx 含 ImageStream 等非字符串资源，
+    SDK 版 GenerateResource 需要 GenerateResourceUsePreserializedResources=true
+    且项目必须引用 System.Resources.Extensions(net462)。
+    完整 Visual Studio(Full MSBuild) 下不生效，不影响原有开发流程。
+  -->
+  <PropertyGroup Condition="'$(MSBuildRuntimeType)' == 'Core'">
+    <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildRuntimeType)' == 'Core'">
+    <Reference Include="System.Resources.Extensions">
+      <HintPath>$(MSBuildThisFileDirectory)..\..\packages\System.Resources.Extensions.8.0.0\lib\net462\System.Resources.Extensions.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

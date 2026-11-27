@@ -1,0 +1,41 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyName>WhTechGP.Tools.VisionAtlas</AssemblyName>
+    <RootNamespace>WhTechGP.Tools.VisionAtlas</RootNamespace>
+    <NoWarn>CS0618;SYSLIB0011;NU1701;MSB3245;MSB3243;CA1416</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 直接复用视觉域自己的 binaries：图集生成与算子验证必须是同一套 OpenCV / ZXing，
+         否则「测试用的库」和「现场用的库」不是一份，测了也不算数。 -->
+    <Reference Include="OpenCvSharp">
+      <HintPath>..\..\src\WhTechGP.Vision\libs\OpenCvSharp.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="zxing">
+      <HintPath>..\..\src\WhTechGP.Vision\libs\zxing.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WhTechGP.Vision\OpenCvDotNet\OpenCvDotNet.csproj" />
+    <!-- 预处理用例直接调插件自己的 PretreatHelp：要验证的就是它，不是它背后的 CvImage -->
+    <ProjectReference Include="..\..\src\WhTechGP.Vision\Plugins\ImageProcessing\Plugin.PerProcessing\Plugin.PerProcessing.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- OpenCvSharp 的原生库不进 NuGet 包，必须跟着输出走，否则运行时 DllNotFoundException -->
+    <None Include="..\..\src\WhTechGP.Vision\libs\x64\OpenCvSharpExtern.dll">
+      <Link>OpenCvSharpExtern.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

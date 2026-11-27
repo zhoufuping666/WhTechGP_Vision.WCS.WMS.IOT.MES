@@ -1,0 +1,43 @@
+<UserControl x:Class="WhTechGP.Presentation.Views.AboutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lex="http://wpflocalizeextension.codeplex.com"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24">
+
+            <TextBlock Text="{Binding AppName}" Style="{StaticResource PageTitleStyle}" />
+
+            <Border Style="{StaticResource CardStyle}" MaxWidth="640" HorizontalAlignment="Left">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="Information" Width="24" Height="24"
+                                                 Foreground="{DynamicResource Gp.Brush.Primary}" />
+                        <TextBlock Text="{lex:Loc About.VersionInfo}" FontSize="{DynamicResource AppSubTitleFontSize}" FontWeight="SemiBold" Margin="10,0,0,0" />
+                    </StackPanel>
+                    <!-- 注意：不能把 lex:Loc 嵌进 Binding 的 StringFormat —— 语言切换时
+                         LocExtension 会去改已生效 Binding 的 StringFormat，WPF 直接抛
+                         「无法更改已经使用的绑定」。格式化文案一律走 ViewModel 的组合属性。 -->
+                    <TextBlock Text="{Binding VersionText}" Margin="0,12,0,4" />
+                    <TextBlock Text="{lex:Loc About.TechStack}"
+                               Foreground="{DynamicResource Gp.Brush.TextSecondary}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" MaxWidth="640" HorizontalAlignment="Left" Margin="0,16,0,0">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="Puzzle" Width="24" Height="24"
+                                                 Foreground="{DynamicResource Gp.Brush.Primary}" />
+                        <TextBlock Text="{lex:Loc About.LoadedPlugins}" FontSize="{DynamicResource AppSubTitleFontSize}" FontWeight="SemiBold" Margin="10,0,0,0" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding PluginSummary}" Margin="0,12,0,0"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource Gp.Brush.TextRegular}" />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

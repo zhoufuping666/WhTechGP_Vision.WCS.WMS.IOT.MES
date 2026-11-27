@@ -1,0 +1,35 @@
+{
+ "qr_label.png": {
+  "text": "WHTECH-PN-T0549-SN20261126001",
+  "qr": [
+   180,
+   157,
+   425,
+   402
+  ],
+  "width": 900,
+  "height": 560
+ },
+ "qr_code_01.png": {
+  "text": "WHTECH-PN-A1234-SN20261126A017",
+  "qr": [
+   140,
+   155,
+   350,
+   365
+  ],
+  "width": 820,
+  "height": 520
+ },
+ "qr_crop.png": {
+  "text": "WHTECH-PN-B7788-SN20261126B092",
+  "qr": [
+   213,
+   183,
+   546,
+   516
+  ],
+  "width": 760,
+  "height": 700
+ }
+}

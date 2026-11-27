@@ -1,0 +1,38 @@
+tag=old-synthetic
+vm=D:\WorkBuddy\WhTechGP\converted-2023-08\圆管测量.vm exists=True
+image=D:\WorkBuddy\WhTechGP\tools\FlowCompare\inputs\synthetic-tube.png exists=True
+runtime=D:\WorkBuddy\VS2022MachineVision\OutputExe plugins=D:\WorkBuddy\VS2022MachineVision\OutputExe\Plugins
+跳过 GxIAPINET.dll: FileNotFoundException
+Solution=VM.Start, Version=1.101.0.0, Culture=neutral, PublicKeyToken=null
+SerializeHelp=VM.Start, Version=1.101.0.0, Culture=neutral, PublicKeyToken=null
+方案已加载
+调用 LoadCommunacation 完成
+流程=VM.Start.Models.ProjectInfo 模块数=12
+未找到 ViewDic，采集模块可能取不到显示窗
+采集模块 Plugin.GrabImage.ViewModels.GrabImageViewModel -> 指定图像 D:\WorkBuddy\WhTechGP\tools\FlowCompare\inputs\synthetic-tube.png
+改为指定图像的采集模块数=1
+诊断 模板匹配 ModelImage=OpenCvDotNet.CvShapeModel IsInitialized=True
+调用 ExecuteOnce 完成
+等待中 5s RunMode=RunOnce 输出模块=1
+等待中 10s RunMode=RunOnce 输出模块=1
+等待中 15s RunMode=RunOnce 输出模块=1
+等待中 20s RunMode=RunOnce 输出模块=1
+等待中 25s RunMode=RunOnce 输出模块=1
+等待中 30s RunMode=RunOnce 输出模块=1
+等待中 35s RunMode=RunOnce 输出模块=1
+等待中 40s RunMode=RunOnce 输出模块=1
+等待中 45s RunMode=RunOnce 输出模块=1
+等待中 50s RunMode=RunOnce 输出模块=1
+等待中 55s RunMode=RunOnce 输出模块=1
+等待中 60s RunMode=RunOnce 输出模块=1
+等待中 65s RunMode=RunOnce 输出模块=1
+等待中 70s RunMode=RunOnce 输出模块=1
+等待中 75s RunMode=RunOnce 输出模块=1
+等待中 80s RunMode=RunOnce 输出模块=1
+等待中 85s RunMode=RunOnce 输出模块=1
+等待中 90s RunMode=RunOnce 输出模块=1
+等待中 95s RunMode=RunOnce 输出模块=1
+等待中 100s RunMode=RunOnce 输出模块=1
+等待中 105s RunMode=RunOnce 输出模块=1
+等待中 110s RunMode=RunOnce 输出模块=1
+等待中 115s RunMode=RunOnce 输出模块=1

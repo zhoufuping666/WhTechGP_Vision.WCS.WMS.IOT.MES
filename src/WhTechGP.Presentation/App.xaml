@@ -1,0 +1,67 @@
+<Application x:Class="WhTechGP.Presentation.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:system="clr-namespace:System;assembly=mscorlib"
+             xmlns:conv="clr-namespace:WhTechGP.Presentation.Converters"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- MaterialDesign 5.x 主题：BundledTheme 负责基色，Defaults 负责控件样式 -->
+                <materialDesign:BundledTheme BaseTheme="Light" PrimaryColor="Blue" SecondaryColor="DeepOrange" />
+
+                <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign2.Defaults.xaml" />
+
+                <!-- 应用自定义样式 -->
+                <ResourceDictionary Source="Themes/Styles.xaml" />
+
+                <!-- WhTech设计令牌与控件样式（顶栏 / 侧栏 / TagsView / 列表页 / 弹窗统一样式源）
+                     必须放在 MaterialDesign Defaults 之后：本字典里的 BasedOn 与 StaticResource
+                     都依赖那一份默认样式。 -->
+                <ResourceDictionary Source="Themes/GpTheme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- ===== 字号缩放（由 IThemeService.SetFontScale 运行时改写） =====
+                 完整档位令牌：页面任何文字都引用这里的某一档，不再写死 FontSize 数字。
+                 这样工业现场「放大字号」功能对所有页面 / 所有控件真正生效，
+                 而不是只有根元素继承、个别写死的控件纹丝不动。
+                 页面根元素写 TextElement.FontSize="{DynamicResource AppBaseFontSize}" 作继承基准。 -->
+            <system:Double x:Key="AppFontScale">1.0</system:Double>
+            <system:Double x:Key="AppCaptionFontSize">11</system:Double>
+            <system:Double x:Key="AppSmallFontSize">12</system:Double>
+            <system:Double x:Key="AppBodyFontSize">13</system:Double>
+            <system:Double x:Key="AppBaseFontSize">14</system:Double>
+            <system:Double x:Key="AppSubTitleFontSize">16</system:Double>
+            <system:Double x:Key="AppTitleFontSize">18</system:Double>
+            <system:Double x:Key="AppHeroFontSize">22</system:Double>
+
+            <!-- ===== 统一键盘焦点态（无障碍） =====
+                 默认 WPF 焦点框在自绘控件上常被模板覆盖而看不见。这里定义统一的高对比焦点框，
+                 供页面/控件显式设置 FocusVisualStyle="{StaticResource GpFocusVisualStyle}"。
+                 强光车间 / 弱视用户靠 Tab 导航时，清晰的焦点框是刚需。 -->
+            <Style x:Key="GpFocusVisualStyle">
+                <Setter Property="Control.Template">
+                    <Setter.Value>
+                        <ControlTemplate>
+                            <Rectangle Margin="-2" SnapsToDevicePixels="True"
+                                       Stroke="{DynamicResource Gp.Brush.Primary}"
+                                       StrokeThickness="2"
+                                       StrokeDashArray="3,2"
+                                       RadiusX="3" RadiusY="3" />
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- 转换器 -->
+            <conv:StringToPackIconKindConverter x:Key="StringToPackIconKindConverter" />
+            <conv:StringToVisibilityConverter x:Key="StringToVisibilityConverter" />
+            <conv:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+            <conv:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter" />
+            <conv:InverseBooleanConverter x:Key="InverseBooleanConverter" />
+            <conv:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
+            <conv:CollectionEmptyToVisibilityConverter x:Key="CollectionEmptyToVisibilityConverter" />
+            <conv:EqualityConverter x:Key="EqualityConverter" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

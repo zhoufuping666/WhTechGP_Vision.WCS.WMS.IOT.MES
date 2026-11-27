@@ -1,0 +1,192 @@
+﻿<UserControl x:Class="VM.Start.Views.Dock.DockView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:avalonDock ="https://github.com/Dirkster99/AvalonDock"
+             xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
+             xmlns:cvt="clr-namespace:VM.Start.Assets.Converter"
+             xmlns:helper="clr-namespace:VM.Start.Common.Helper"
+             xmlns:rightControl="clr-namespace:VM.Start.Common.RightControl"
+             xmlns:lex="http://wpflocalizeextension.codeplex.com"
+             lex:LocalizeDictionary.DesignCulture="zh"
+             lex:LocalizeDictionary.OutputMissingKeys="True"
+             xmlns:local="clr-namespace:VM.Start.Views.Dock"
+             xmlns:stats="clr-namespace:VM.Start.Views.Statistics"
+             xmlns:dash="clr-namespace:VM.Start.Views.Dashboard"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.Resources>
+        <rightControl:IsEnableControl x:Key="IsEnableControl" />
+        <cvt:Bool2VisibilityConverter x:Key="Bool2VisibilityConverter" />
+        <!-- 工作台左上角方案按钮：与平台语义色一致，图标走 iconfont，文字可读 -->
+        <Style x:Key="WorkbenchActionButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="{DynamicResource Gp.Brush.Card}" />
+            <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextPrimary}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Gp.Brush.Border}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="3" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource Gp.Brush.PrimaryLight}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource Gp.Brush.Primary}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <b:Interaction.Triggers>
+        <b:EventTrigger EventName="Loaded">
+            <helper:EventTriggerAction Command="{Binding LoadedCommand}"/>
+        </b:EventTrigger>
+        <b:EventTrigger EventName="Unloaded">
+            <helper:EventTriggerAction Command="{Binding UnloadedCommand}"/>
+        </b:EventTrigger>
+        <b:EventTrigger EventName="Closing">
+            <helper:EventTriggerAction Command="{Binding ClosingCommand}"/>
+        </b:EventTrigger>
+    </b:Interaction.Triggers>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <!--
+            工作台顶部操作条（用户 2026-11-24 要求）：
+            原左侧菜单的「新建方案 / 打开方案 / 保存方案」与流程栏的「急速模式」统一迁到此处，
+            四个按钮的命令与左侧菜单完全同源（VisionPlugin.Guard → VisionHostRuntime.*），
+            权限/启用状态沿用 IsEnableControl，与原版主界面一致。
+        -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="6,6,6,0" VerticalAlignment="Center">
+            <Button x:Name="btnNewSolution" Style="{StaticResource WorkbenchActionButtonStyle}"
+                    Click="btnNewSolution_Click"
+                    ToolTip="新建方案 (New Solution)"
+                    IsEnabled="{Binding Source={StaticResource IsEnableControl}, Path=Ins.NewSolution}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xe63c;" FontFamily="{DynamicResource iconfont}" FontSize="15" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="新建方案" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="btnOpenSolution" Style="{StaticResource WorkbenchActionButtonStyle}"
+                    Click="btnOpenSolution_Click"
+                    ToolTip="打开方案 (Open Solution)"
+                    IsEnabled="{Binding Source={StaticResource IsEnableControl}, Path=Ins.Open}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xe64d;" FontFamily="{DynamicResource iconfont}" FontSize="15" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="打开方案" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="btnSaveSolution" Style="{StaticResource WorkbenchActionButtonStyle}"
+                    Click="btnSaveSolution_Click"
+                    ToolTip="保存方案 (Save Solution)"
+                    IsEnabled="{Binding Source={StaticResource IsEnableControl}, Path=Ins.Save}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xe653;" FontFamily="{DynamicResource iconfont}" FontSize="15" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="保存方案" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <!-- 急速模式：紧跟保存方案之后，开=绿、关=灰，颜色回显见 DockView.RefreshQuickModeVisual -->
+            <Button x:Name="btnQuickMode" Style="{StaticResource WorkbenchActionButtonStyle}"
+                    Click="btnQuickMode_Click"
+                    ToolTip="急速模式 (Quick Mode)"
+                    IsEnabled="{Binding Source={StaticResource IsEnableControl}, Path=Ins.QuickMode}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xe636;" FontFamily="{DynamicResource iconfont}" FontSize="15" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="极速模式" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+        </StackPanel>
+        <!-- 视觉统计条：总周期/OK/NG/良率/平均节拍（与「视觉统计看板」同一套统计逻辑） -->
+        <stats:VisionStatisticsBar Grid.Row="1" Margin="6,4,6,2"
+                                   DataContext="{x:Static dash:VisionDashboardViewModel.Shared}"/>
+        <Grid Grid.Row="2">
+            <avalonDock:DockingManager x:Name="dockManager"
+                                   AllowMixedOrientation="True"
+                                   AutoWindowSizeWhenOpened="True"
+                                   IsVirtualizingAnchorable="True" Background="Transparent"
+                                   IsVirtualizingDocument="True">
+                <avalonDock:DockingManager.Theme >
+                    <Vs2013DarkTheme/>
+                </avalonDock:DockingManager.Theme>
+                <DockingManager.DocumentHeaderTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <Image Margin="0,0,4,0" Source="{Binding IconSource}" />
+                            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DataTemplate>
+                </DockingManager.DocumentHeaderTemplate>
+                <LayoutRoot>
+                    <LayoutPanel Orientation="Horizontal">
+                        <LayoutAnchorablePane DockWidth="320" >
+                            <LayoutAnchorable AutoHideWidth="320" FloatingHeight="800" FloatingWidth="320"
+                            Title="{lex:Loc Key=Vision.Dock_Tool}"
+                            CanAutoHide="True"
+                            CanClose="False"
+                            CanHide="True" 
+                            ContentId="Tool"
+                            ToolTip="{lex:Loc Key=Vision.Dock_Tool}" Content="{x:Static local:ToolView.Ins}"/>
+                        </LayoutAnchorablePane>
+                        <LayoutAnchorablePane DockWidth="320" >
+                            <LayoutAnchorable AutoHideWidth="320" FloatingHeight="800" FloatingWidth="320"
+                            Title="{lex:Loc Key=Vision.Dock_Process}"
+                            CanAutoHide="True"
+                            CanClose="False"
+                            CanHide="True" 
+                            ContentId="Process"
+                            ToolTip="{lex:Loc Key=Vision.Dock_Process}" Content="{x:Static local:ProcessView.Ins}"/>
+                        </LayoutAnchorablePane>
+                        <LayoutDocumentPaneGroup Orientation="Horizontal">
+                            <LayoutDocumentPane>
+                                <!--<LayoutDocument Title="{lex:Loc Key=Vision.Dock_Vision}" x:Name="layoutDocument_Vision"
+                                            CanClose="False"
+                                            ContentId="Vision"
+                                            ToolTip="{lex:Loc Key=Vision.Dock_Vision}" Content="{x:Static local:VisionView.Ins}"/>-->
+                            </LayoutDocumentPane>
+                        </LayoutDocumentPaneGroup>
+                    </LayoutPanel>
+                    <LayoutRoot.BottomSide>
+                        <LayoutAnchorSide>
+                            <LayoutAnchorGroup>
+                                <LayoutAnchorable AutoHideHeight="300" FloatingHeight="300" AutoHideMinHeight="200"
+                                                  Title="{lex:Loc Key=Vision.Dock_Log}" ToolTip="{lex:Loc Key=Vision.Dock_Log}"
+                                                  ContentId="Log" Content="{x:Static local:LogView.Ins}"/>
+                                <LayoutAnchorable AutoHideHeight="300" FloatingHeight="300" AutoHideMinHeight="200"
+                                                  Title="{lex:Loc Key=Vision.Dock_Data}" ToolTip="{lex:Loc Key=Vision.Dock_Data}"
+                                                  ContentId="Data" Content="{x:Static local:DataView.Ins}"/>
+                                <LayoutAnchorable AutoHideHeight="300" FloatingHeight="300" AutoHideMinHeight="200"
+                                                  Title="{lex:Loc Key=Vision.Dock_ModuleOut}" ToolTip="{lex:Loc Key=Vision.Dock_ModuleOut}"
+                                                  ContentId="ModuleOut" Content="{x:Static local:ModuleOutView.Ins}"/>
+                                <LayoutAnchorable AutoHideHeight="300" FloatingHeight="300" AutoHideMinHeight="200"
+                                                  Title="{lex:Loc Key=Vision.Dock_DeviceState}" ToolTip="{lex:Loc Key=Vision.Dock_DeviceState}"
+                                                  ContentId="DeviceState" Content="{x:Static local:DeviceStateView.Ins}"/>
+                            </LayoutAnchorGroup>
+                        </LayoutAnchorSide>
+                    </LayoutRoot.BottomSide>
+                </LayoutRoot>
+
+            </avalonDock:DockingManager>
+        </Grid>
+    </Grid>
+</UserControl>

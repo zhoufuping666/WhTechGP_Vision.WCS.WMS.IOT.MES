@@ -1,0 +1,41 @@
+﻿{
+  "tag": "02_circle_measure_washer_6",
+  "vm": "02_circle_measure_washer_6.vm",
+  "image": "washer_6.png",
+  "modules": [
+    {"name": "采集图像", "status": "OK", "elapsedMs": "619", "type": "Plugin.GrabImage.ViewModels.GrabImageViewModel"},
+    {"name": "外圆测量", "status": "OK", "elapsedMs": "15", "type": "Plugin.MeasureCircle.ViewModels.MeasureCircleViewModel"},
+    {"name": "内圆测量", "status": "OK", "elapsedMs": "0", "type": "Plugin.MeasureCircle.ViewModels.MeasureCircleViewModel"}
+  ],
+  "outputs": {
+    "采集图像": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "619", "type": "int", "note": ""},
+      "图像": {"value": "<VM.OpenCv.Config.RImage>", "type": "CvImage", "note": ""}
+    },
+    "外圆测量": {
+      "测量圆": {"value": "<VM.OpenCv.Model.ROICircle>", "type": "object", "note": ""},
+      "圆心X": {"value": "92.1384", "type": "double", "note": ""},
+      "圆心Y": {"value": "93.1011", "type": "double", "note": ""},
+      "半径": {"value": "59.6355", "type": "double", "note": ""},
+      "直径": {"value": "119.271", "type": "double", "note": ""},
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "15", "type": "int", "note": ""}
+    },
+    "内圆测量": {
+      "测量圆": {"value": "<VM.OpenCv.Model.ROICircle>", "type": "object", "note": ""},
+      "圆心X": {"value": "93.355", "type": "double", "note": ""},
+      "圆心Y": {"value": "87.1696", "type": "double", "note": ""},
+      "半径": {"value": "32.8797", "type": "double", "note": ""},
+      "直径": {"value": "65.7594", "type": "double", "note": ""},
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    }
+  },
+  "globals": {
+    "bool0": {"value": "False", "type": "bool"},
+    "siza": {"value": "0.9099006000000005", "type": "double"},
+    "double1": {"value": "0.042", "type": "double"},
+    "UpLimit": {"value": "1", "type": "double"}
+  }
+}

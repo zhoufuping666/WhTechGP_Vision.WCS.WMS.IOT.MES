@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>disable</Nullable>
+    <AssemblyName>CvTupleRegression</AssemblyName>
+    <RootNamespace>CvTupleRegression</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WhTechGP.Vision\OpenCvDotNet\OpenCvDotNet.csproj" />
+    <ProjectReference Include="..\..\src\WhTechGP.Vision\WhTechGP.VM.OpenCv\WhTechGP.VM.OpenCv.csproj" />
+    <Reference Include="OpenCvSharp">
+      <HintPath>..\..\src\WhTechGP.Vision\libs\OpenCvSharp.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

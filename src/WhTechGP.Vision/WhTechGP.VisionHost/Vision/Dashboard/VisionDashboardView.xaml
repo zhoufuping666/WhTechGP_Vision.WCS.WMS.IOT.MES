@@ -1,0 +1,47 @@
+<UserControl x:Class="VM.Start.Views.Dashboard.VisionDashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:stats="clr-namespace:VM.Start.Views.Statistics"
+             mc:Ignorable="d"
+             d:DesignHeight="500" d:DesignWidth="900">
+    <!-- 视觉统计看板：GP 平台页（非 MetroWindow），数据来自 vision_run_records 表。
+         全部文案经 VisionBridge → GP ILanguageService（8 语种），语言切换跟随平台。 -->
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+            <TextBlock Text="{Binding Title}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <Button Content="{Binding RefreshText}" Command="{Binding RefreshCommand}"
+                    Margin="16,0,0,0" Padding="16,6" VerticalAlignment="Center" />
+        </StackPanel>
+
+        <!-- 5 个统计项抽到 VisionStatisticsBar（工作台顶部复用同一控件，统计口径/逻辑不变） -->
+        <stats:VisionStatisticsBar Grid.Row="1" Margin="0,0,0,12" />
+
+        <Grid Grid.Row="2">
+            <DataGrid ItemsSource="{Binding Records}"
+                      AutoGenerateColumns="False" IsReadOnly="True"
+                      CanUserAddRows="False" SelectionMode="Single"
+                      GridLinesVisibility="Horizontal" HeadersVisibility="Column"
+                      FontSize="13">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{Binding HeaderTime}" Binding="{Binding StartedAt, StringFormat=yyyy-MM-dd HH:mm:ss}" Width="160" />
+                    <DataGridTextColumn Header="{Binding HeaderProject}" Binding="{Binding ProjectName}" Width="180" />
+                    <DataGridTextColumn Header="{Binding HeaderResult}" Binding="{Binding ResultText}" Width="80" />
+                    <DataGridTextColumn Header="{Binding HeaderElapsed}" Binding="{Binding ElapsedMs}" Width="100" />
+                    <DataGridTextColumn Header="{Binding HeaderModules}" Binding="{Binding ModuleCount}" Width="90" />
+                    <DataGridTextColumn Header="{Binding HeaderFailed}" Binding="{Binding FailedModules}" Width="90" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Text="{Binding EmptyText}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Foreground="#888" FontSize="14"
+                       Visibility="{Binding EmptyVisibility}" />
+        </Grid>
+    </Grid>
+</UserControl>

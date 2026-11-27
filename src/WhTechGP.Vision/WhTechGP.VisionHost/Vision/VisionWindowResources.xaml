@@ -1,0 +1,42 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls">
+
+    <!--
+    视觉域独立窗口（模块参数窗 / HMI 设计器弹窗）专用资源层。
+
+    只带 VM.Start 的图标字体与样式库，不带 HandyControl SkinDark / MahApps Dark.Purple。
+    那两套深色皮肤曾把参数窗内容区渲染成 #252525 深灰，而文字又被 GP 语义色改成深色，
+    形成「深灰底 + 深字」（斑点分析窗反复反馈的问题）。窗口主题色沿应用级
+    VisionAppResources + VisionThemeService 取 GP 语义色。
+
+    这里额外钉住 CheckBox 的文字色：MahApps 的 Win10 CheckBox 模板把 ContentPresenter
+    前景写死为白色（原为深色底配白字），换成平台浅底后「输出ROI裁剪图像」这类
+    CheckBox 标题就变成白底白字、肉眼看不见。
+    -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/VM.Start;component/Assets/Collection.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <Style TargetType="CheckBox">
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextPrimary}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource Gp.Brush.TextPrimary}" />
+    </Style>
+
+    <!--
+    MahApps 的 MetroWindow 最小化/最大化/关闭按钮走 WindowButtonCommands.Foreground。
+    原版深色标题栏配的是浅灰图标，换到平台浅色标题栏后对比度不够；
+    跟平台文字色走，浅色/深色主题下都清晰。
+    -->
+    <Style TargetType="mah:WindowButtonCommands">
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextPrimary}" />
+        <!--
+        关闭按钮默认套 MahApps 的红底白叉（深色标题栏时代的配置）。
+        换成与最小化/最大化同款的标准窗口按钮样式，三个按钮统一走平台文字色。
+        MahApps.Styles.Button.MetroWindow.Light 是实测存在的键。
+        -->
+        <Setter Property="LightCloseButtonStyle" Value="{StaticResource MahApps.Styles.Button.MetroWindow.Light}" />
+        <Setter Property="DarkCloseButtonStyle" Value="{StaticResource MahApps.Styles.Button.MetroWindow.Light}" />
+    </Style>
+</ResourceDictionary>

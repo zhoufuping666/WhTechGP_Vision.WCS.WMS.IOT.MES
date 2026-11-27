@@ -1,0 +1,30 @@
+﻿{
+  "tag": "03_line_measure_ruler_02_crop",
+  "vm": "03_line_measure_ruler_02_crop.vm",
+  "image": "ruler_02_crop.png",
+  "modules": [
+    {"name": "采集图像", "status": "OK", "elapsedMs": "632", "type": "Plugin.GrabImage.ViewModels.GrabImageViewModel"},
+    {"name": "直线测量", "status": "OK", "elapsedMs": "21", "type": "Plugin.MeasureLine.ViewModels.MeasureLineViewModel"}
+  ],
+  "outputs": {
+    "采集图像": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "632", "type": "int", "note": ""},
+      "图像": {"value": "<VM.OpenCv.Config.RImage>", "type": "CvImage", "note": ""}
+    },
+    "直线测量": {
+      "测量直线": {"value": "<VM.OpenCv.Model.ROILine>", "type": "object", "note": ""},
+      "中心X": {"value": "1018.1544", "type": "double", "note": ""},
+      "中心Y": {"value": "-0.57195", "type": "double", "note": ""},
+      "角度": {"value": "0.0048", "type": "double", "note": ""},
+      "起点X": {"value": "952.4782", "type": "double", "note": ""},
+      "起点Y": {"value": "-0.8856", "type": "double", "note": ""},
+      "终点X": {"value": "1083.8306", "type": "double", "note": ""},
+      "终点Y": {"value": "-0.2583", "type": "double", "note": ""},
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "21", "type": "int", "note": ""}
+    }
+  },
+  "globals": {
+  }
+}

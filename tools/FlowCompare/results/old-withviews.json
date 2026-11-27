@@ -1,0 +1,79 @@
+﻿{
+  "tag": "old-withviews",
+  "vm": "圆管测量.vm",
+  "image": "synthetic-tube.png",
+  "modules": [
+    {"name": "采集图像", "status": "", "type": "Plugin.GrabImage.ViewModels.GrabImageViewModel"},
+    {"name": "模板匹配", "status": "", "type": "Plugin.Matching.ViewModels.MatchingViewModel"},
+    {"name": "坐标补正开始", "status": "", "type": "Plugin.Coordinate.ViewModels.CoordinateViewModel"},
+    {"name": "外圆测量", "status": "", "type": "Plugin.MeasureCircle.ViewModels.MeasureCircleViewModel"},
+    {"name": "内圆测量", "status": "", "type": "Plugin.MeasureCircle.ViewModels.MeasureCircleViewModel"},
+    {"name": "坐标补正结束", "status": "", "type": "Plugin.Coordinate.ViewModels.CoordinateViewModel"},
+    {"name": "变量设置", "status": "", "type": "Plugin.VarSet.ViewModels.VarSetViewModel"},
+    {"name": "如果", "status": "", "type": "Plugin.If.ViewModels.IfViewModel"},
+    {"name": "数据显示", "status": "", "type": "Plugin.DiplayData.ViewModels.DisplayDataViewModel"},
+    {"name": "否则", "status": "", "type": "Plugin.If.ViewModels.IfViewModel"},
+    {"name": "数据显示1", "status": "", "type": "Plugin.DiplayData.ViewModels.DisplayDataViewModel"},
+    {"name": "结束", "status": "", "type": "Plugin.If.ViewModels.IfViewModel"}
+  ],
+  "outputs": {
+    "采集图像": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "56", "type": "int", "note": ""},
+      "图像": {"value": "<VM.OpenCv.Config.RImage>", "type": "CvImage", "note": ""}
+    },
+    "模板匹配": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "12", "type": "int", "note": ""},
+      "X": {"value": "0", "type": "double", "note": ""},
+      "Y": {"value": "0", "type": "double", "note": ""},
+      "Deg": {"value": "0", "type": "double", "note": ""},
+      "分数": {"value": "0", "type": "double", "note": ""}
+    },
+    "坐标补正开始": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "1", "type": "int", "note": ""}
+    },
+    "外圆测量": {
+      "测量圆": {"value": "<VM.OpenCv.Model.ROICircle>", "type": "object", "note": ""},
+      "圆心X": {"value": "0", "type": "double", "note": ""},
+      "圆心Y": {"value": "0", "type": "double", "note": ""},
+      "半径": {"value": "0", "type": "double", "note": ""},
+      "直径": {"value": "0", "type": "double", "note": ""},
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "22", "type": "int", "note": ""}
+    },
+    "内圆测量": {
+      "测量圆": {"value": "<VM.OpenCv.Model.ROICircle>", "type": "object", "note": ""},
+      "圆心X": {"value": "0", "type": "double", "note": ""},
+      "圆心Y": {"value": "0", "type": "double", "note": ""},
+      "半径": {"value": "0", "type": "double", "note": ""},
+      "直径": {"value": "0", "type": "double", "note": ""},
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "2", "type": "int", "note": ""}
+    },
+    "坐标补正结束": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "变量设置": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "171", "type": "int", "note": ""},
+      "siza": {"value": "0", "type": "double", "note": ""}
+    },
+    "如果": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "159", "type": "int", "note": ""}
+    },
+    "数据显示": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "3", "type": "int", "note": ""}
+    }
+  },
+  "globals": {
+    "bool0": {"value": "False", "type": "bool"},
+    "siza": {"value": "0", "type": "double"},
+    "double1": {"value": "0.042", "type": "double"},
+    "UpLimit": {"value": "1", "type": "double"}
+  }
+}

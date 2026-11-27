@@ -1,0 +1,23 @@
+﻿{
+  "tag": "05_qrcode_qr_label",
+  "vm": "05_qrcode_qr_label.vm",
+  "image": "qr_label.png",
+  "modules": [
+    {"name": "采集图像", "status": "OK", "elapsedMs": "635", "type": "Plugin.GrabImage.ViewModels.GrabImageViewModel"},
+    {"name": "二维码识别", "status": "OK", "elapsedMs": "33", "type": "Plugin.CRCode.ViewModels.QRCodeViewModel"}
+  ],
+  "outputs": {
+    "采集图像": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "635", "type": "int", "note": ""},
+      "图像": {"value": "<VM.OpenCv.Config.RImage>", "type": "CvImage", "note": ""}
+    },
+    "二维码识别": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "33", "type": "int", "note": ""},
+      "二维码信息": {"value": "WHTECH-PN-T0549-SN20261126001", "type": "string", "note": ""}
+    }
+  },
+  "globals": {
+  }
+}

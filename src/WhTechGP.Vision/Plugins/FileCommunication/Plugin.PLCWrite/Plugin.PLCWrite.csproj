@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyName>Plugin.PLCWrite</AssemblyName>
+    <RootNamespace>Plugin.PLCWrite</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableUnsafeBinaryFormatterSerialization>true</EnableUnsafeBinaryFormatterSerialization>
+    <NoWarn>CS0618;CS8632;CS0168;CS0219;SYSLIB0011;CA1416;NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\WhTechGP.VisionHost\WhTechGP.VisionHost.csproj" />
+    <ProjectReference Include="..\..\..\OpenCvDotNet\OpenCvDotNet.csproj" />
+    <ProjectReference Include="..\..\..\WhTechGP.VM.OpenCv\WhTechGP.VM.OpenCv.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="ControlzEx">
+      <HintPath>..\..\..\libs\ControlzEx.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="HandyControl">
+      <HintPath>..\..\..\libs\HandyControl.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="MahApps.Metro">
+      <HintPath>..\..\..\libs\MahApps.Metro.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Microsoft.Xaml.Behaviors">
+      <HintPath>..\..\..\libs\Microsoft.Xaml.Behaviors.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="OpenCvDotNet" />
+  </ItemGroup>
+
+</Project>

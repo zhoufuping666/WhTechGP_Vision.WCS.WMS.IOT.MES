@@ -1,0 +1,223 @@
+<UserControl x:Class="WhTechGP.Presentation.Views.LogViewerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lex="http://wpflocalizeextension.codeplex.com"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             TextElement.FontSize="{DynamicResource AppBaseFontSize}">
+    <UserControl.Resources>
+        <!-- 级别徽标配色：错误红、警告橙、其余中性 -->
+        <Style x:Key="LevelChipStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Background" Value="{DynamicResource Gp.Brush.InfoBg}" />
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource Gp.Brush.Info}" />
+            <!-- 级别徽标配色走 Gp 语义令牌：换肤 / 深色模式下仍保持「红=错误、橙=警告、蓝=信息」的辨识度 -->
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Level}" Value="Error">
+                    <Setter Property="Background" Value="{DynamicResource Gp.Brush.DangerBg}" />
+                    <Setter Property="TextElement.Foreground" Value="{DynamicResource Gp.Brush.Danger}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Level}" Value="Fatal">
+                    <Setter Property="Background" Value="{DynamicResource Gp.Brush.Danger}" />
+                    <Setter Property="TextElement.Foreground" Value="White" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Level}" Value="Warn">
+                    <Setter Property="Background" Value="{DynamicResource Gp.Brush.WarningBg}" />
+                    <Setter Property="TextElement.Foreground" Value="{DynamicResource Gp.Brush.Warning}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Level}" Value="Info">
+                    <Setter Property="Background" Value="{DynamicResource Gp.Brush.PrimaryLight}" />
+                    <Setter Property="TextElement.Foreground" Value="{DynamicResource Gp.Brush.PrimaryText}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" LastChildFill="False">
+            <TextBlock Text="{lex:Loc Log.Title}" Style="{StaticResource PageTitleStyle}" DockPanel.Dock="Left" />
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="{Binding StatisticsText}" VerticalAlignment="Center" Margin="0,0,16,0"
+                           Foreground="{DynamicResource Gp.Brush.TextSecondary}" />
+                <TextBlock Text="{Binding CapacityText}" VerticalAlignment="Center"
+                           Foreground="{DynamicResource Gp.Brush.TextSecondary}" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- ===== 筛选区 ===== -->
+        <GroupBox Grid.Row="1" Header="{lex:Loc Log.Filter}" Margin="0,8,0,12"
+                  Style="{StaticResource MaterialDesignCardGroupBox}">
+            <Grid Margin="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <WrapPanel Grid.Row="0" Orientation="Horizontal">
+                    <TextBlock Text="{lex:Loc Log.LevelLabel}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <ItemsControl ItemsSource="{Binding LevelFilters}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Content="{Binding Level}" IsChecked="{Binding IsSelected}"
+                                          Margin="0,0,10,0" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </WrapPanel>
+
+                <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0">
+                    <TextBox Width="200" Margin="0,0,12,0"
+                             materialDesign:HintAssist.Hint="{lex:Loc Log.MessageKeyword}"
+                             Text="{Binding Keyword, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <TextBox Width="160" Margin="0,0,12,0"
+                             materialDesign:HintAssist.Hint="{lex:Loc Log.Source}"
+                             Text="{Binding Source, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <DatePicker Width="150" Margin="0,0,8,0"
+                                materialDesign:HintAssist.Hint="{lex:Loc Log.StartDate}"
+                                SelectedDate="{Binding From}" />
+
+                    <DatePicker Width="150" Margin="0,0,12,0"
+                                materialDesign:HintAssist.Hint="{lex:Loc Log.EndDate}"
+                                SelectedDate="{Binding To}" />
+
+                    <Button Content="{lex:Loc Log.Today}" Command="{Binding QuickRangeCommand}" CommandParameter="0"
+                            Style="{StaticResource MaterialDesignOutlinedButton}" Padding="10,4" Margin="0,0,6,0" />
+                    <Button Content="{lex:Loc Log.Last7Days}" Command="{Binding QuickRangeCommand}" CommandParameter="7"
+                            Style="{StaticResource MaterialDesignOutlinedButton}" Padding="10,4" Margin="0,0,6,0" />
+                    <Button Content="{lex:Loc Log.Last30Days}" Command="{Binding QuickRangeCommand}" CommandParameter="30"
+                            Style="{StaticResource MaterialDesignOutlinedButton}" Padding="10,4" Margin="0,0,6,0" />
+                    <Button Content="{lex:Loc Log.All}" Command="{Binding QuickRangeCommand}" CommandParameter="-1"
+                            Style="{StaticResource MaterialDesignOutlinedButton}" Padding="10,4" Margin="0,0,12,0" />
+
+                    <Button Content="{lex:Loc Log.Query}" Command="{Binding SearchCommand}"
+                            Style="{StaticResource MaterialDesignRaisedButton}" Padding="16,4" Margin="0,0,6,0" />
+                    <Button Content="{lex:Loc Log.ClearFilters}" Command="{Binding ClearFiltersCommand}"
+                            Style="{StaticResource MaterialDesignOutlinedButton}" Padding="16,4" />
+                </WrapPanel>
+            </Grid>
+        </GroupBox>
+
+        <!-- ===== 工具条 ===== -->
+        <DockPanel Grid.Row="2" Margin="0,0,0,12" LastChildFill="False">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                <Button Command="{Binding ExportCommand}"
+                        Style="{StaticResource MaterialDesignOutlinedButton}" Padding="14,6" Margin="0,0,8,0">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="FileExport" Width="18" Height="18" VerticalAlignment="Center" />
+                        <TextBlock Text="{lex:Loc Log.ExportCsv}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <Button Command="{Binding SearchCommand}"
+                        Style="{StaticResource MaterialDesignOutlinedButton}" Padding="14,6">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="Refresh" Width="18" Height="18" VerticalAlignment="Center" />
+                        <TextBlock Text="{lex:Loc Log.Refresh}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+
+                <CheckBox Content="{lex:Loc Log.AutoRefresh10s}" IsChecked="{Binding AutoRefresh}"
+                          VerticalAlignment="Center" Margin="16,0,0,0" />
+            </StackPanel>
+
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="{lex:Loc Log.RetentionDays}" VerticalAlignment="Center" Margin="0,0,8,0"
+                           Foreground="{DynamicResource Gp.Brush.TextSecondary}" />
+                <TextBox Width="60" Text="{Binding RetentionDays, UpdateSourceTrigger=PropertyChanged}"
+                         VerticalAlignment="Center" />
+                <Button Content="{lex:Loc Log.Save}" Command="{Binding SaveRetentionCommand}"
+                        Style="{StaticResource MaterialDesignOutlinedButton}" Padding="10,4" Margin="8,0,8,0" />
+                <Button Content="{lex:Loc Log.Cleanup}" Command="{Binding PurgeCommand}"
+                        Style="{StaticResource MaterialDesignOutlinedButton}" Padding="14,6"
+                        Foreground="{DynamicResource Gp.Brush.Danger}" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- ===== 列表（叠加空状态覆盖层） ===== -->
+        <Grid Grid.Row="3">
+            <DataGrid ItemsSource="{Binding Logs}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserAddRows="False"
+                      HeadersVisibility="Column"
+                      RowDetailsVisibilityMode="Collapsed"
+                      materialDesign:DataGridAssist.CellPadding="12 6">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{lex:Loc Log.Time}" Binding="{Binding CreatedAt, StringFormat=yyyy-MM-dd HH:mm:ss}" Width="160" />
+                    <DataGridTemplateColumn Header="{lex:Loc Log.Level}" Width="90">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource LevelChipStyle}">
+                                    <TextBlock Text="{Binding Level}"
+                                               FontSize="{DynamicResource AppCaptionFontSize}" />
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="{lex:Loc Log.Source}" Binding="{Binding Source}" Width="150" />
+                    <DataGridTextColumn Header="{lex:Loc Log.User}" Binding="{Binding UserName}" Width="110" />
+                    <DataGridTextColumn Header="{lex:Loc Log.Message}" Binding="{Binding Message}" Width="*" />
+                    <DataGridTextColumn Header="{lex:Loc Log.Exception}" Binding="{Binding ExceptionText}" Width="220" />
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <!-- 空状态：Logs 为空时覆盖表格，明确告诉用户「当前筛选无匹配记录」而非「没加载」 -->
+            <Border Style="{StaticResource GpEmptyState}"
+                    Visibility="{Binding Logs, Converter={StaticResource CollectionEmptyToVisibilityConverter}}">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <materialDesign:PackIcon Style="{StaticResource GpEmptyStateIcon}" />
+                    <TextBlock Text="{lex:Loc Log.NoData}" Style="{StaticResource GpEmptyStateTitle}" Margin="0,14,0,0" />
+                    <TextBlock Text="{lex:Loc Log.EmptyHint}" Style="{StaticResource GpEmptyStateHint}" Margin="0,6,0,0" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ===== 分页 / 状态 ===== -->
+        <DockPanel Grid.Row="4" Margin="0,12,0,0" LastChildFill="False">
+            <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center" DockPanel.Dock="Left"
+                       Foreground="{DynamicResource Gp.Brush.TextSecondary}" />
+
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="«" Command="{Binding FirstPageCommand}" Padding="8,4" Margin="0,0,4,0"
+                        Style="{StaticResource MaterialDesignOutlinedButton}" />
+                <Button Content="‹" Command="{Binding PreviousPageCommand}" Padding="8,4" Margin="0,0,4,0"
+                        Style="{StaticResource MaterialDesignOutlinedButton}" />
+                <TextBlock VerticalAlignment="Center" Margin="8,0">
+                    <Run Text="{lex:Loc Common.PagePrefix}" />
+                    <Run Text="{Binding PageIndex, Mode=OneWay}" />
+                    <Run Text=" / " />
+                    <Run Text="{Binding PageCount, Mode=OneWay}" />
+                    <Run Text="{lex:Loc Common.PageSuffix}" />
+                </TextBlock>
+                <Button Content="›" Command="{Binding NextPageCommand}" Padding="8,4" Margin="4,0,0,0"
+                        Style="{StaticResource MaterialDesignOutlinedButton}" />
+                <Button Content="»" Command="{Binding LastPageCommand}" Padding="8,4" Margin="4,0,0,0"
+                        Style="{StaticResource MaterialDesignOutlinedButton}" />
+
+                <ComboBox Width="90" Margin="16,0,0,0" VerticalAlignment="Center"
+                          SelectedIndex="{Binding PageSizeIndex, Mode=TwoWay}">
+                    <ComboBoxItem Content="{lex:Loc Log.PageSize50}" />
+                    <ComboBoxItem Content="{lex:Loc Log.PageSize100}" />
+                    <ComboBoxItem Content="{lex:Loc Log.PageSize200}" />
+                    <ComboBoxItem Content="{lex:Loc Log.PageSize500}" />
+                </ComboBox>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</UserControl>

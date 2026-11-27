@@ -1,0 +1,290 @@
+[
+  {
+    "file": "01_template_match/gear_01.jpg",
+    "url": "https://live.staticflickr.com/8452/7961186164_4c1ccda42b_b.jpg",
+    "license": "CC BY 2.0",
+    "creator": "ccPixs.com",
+    "note": "本地已有(raw-web)，两个齿轮特写、白底干净",
+    "size": [
+      1024,
+      683
+    ],
+    "status": "ok"
+  },
+  {
+    "file": "01_template_match/chip_01.jpg",
+    "url": "https://live.staticflickr.com/64/153056995_5ef8b01016_b.jpg",
+    "license": "CC BY-SA 2.0",
+    "creator": "Ioan Sameli",
+    "note": "芯片裸片特写，背景为碎裂芯片、略杂",
+    "size": [
+      1024,
+      791
+    ],
+    "status": "ok"
+  },
+  {
+    "file": "02_circle_measure/hole_01.jpg",
+    "url": "本地已有",
+    "license": "本地已有",
+    "creator": "本地已有",
+    "note": "单垫圈黑底特写，原图183x175已放大",
+    "size": [
+      183,
+      175
+    ],
+    "status": "ok"
+  },
+  {
+    "file": "02_circle_measure/hole_02.jpg",
+    "url": "本地已有",
+    "license": "本地已有",
+    "creator": "本地已有",
+    "note": "单垫圈黑底特写，原图较小已放大",
+    "size": [
+      194,
+      187
+    ],
+    "status": "ok"
+  },
+  {
+    "file": "02_circle_measure/hole_measure.jpg",
+    "url": "本地已有",
+    "license": "本地已有",
+    "creator": "本地已有",
+    "note": "7个螺母圆孔测量示例(带标注)",
+    "size": [
+      631,
+      623
+    ],
+    "status": "ok"
+  },
+  {
+    "file": "03_line_measure/ruler_01.jpg",
+    "url": "https://live.staticflickr.com/65535/35974643001_25cb12e0b1_b.jpg",
+    "license": "CC BY 2.0",
+    "creator": "wwarby",
+    "note": "三把尺子清晰直边、白底",
+    "size": [
+      1024,
+      768
+    ],
+    "status": "ok"
+  },
+  {
+    "file": "03_line_measure/ruler_02_crop.jpg",
+    "url": "https://live.staticflickr.com/4154/4980945543_a559a76de9_b.jpg",
+    "license": "CC BY 2.0",
+    "creator": "mechnine",
+    "note": "已裁切放大底部金属直尺区域；裁切框(320,600,770,700)",
+    "size": [
+      1350,
+      300
+    ],
+    "status": "ok"
+  },
+  {
+    "file": "04_rect_measure/pcb_01.jpg",
+    "url": "https://live.staticflickr.com/3276/5854441733_b7e09e84d5_b.jpg",
+    "license": "CC BY-SA 2.0",
+    "creator": "JPC24M",
+    "note": "整块PCB近正对、矩形轮廓清晰",
+    "size": [
+      1023,
+      625
+    ],
+    "status": "ok"
+  },
+  {
+    "file": "04_rect_measure/pcb_corner_01.jpg",
+    "url": "https://live.staticflickr.com/8571/15826752433_078974e548_b.jpg",
+    "license": "CC BY-SA 2.0",
+    "creator": "htomari",
+    "note": "PCB直角特写，两条直边清晰",
+    "size": [
+      1024,
+      1024
+    ],
+    "status": "ok"
+  },
+  {
+    "file": "05_qrcode/qr_label.jpg",
+    "url": "本地已有",
+    "license": "本地已有",
+    "creator": "本地已有",
+    "note": "原始标签图(二维码较小)",
+    "size": [
+      1024,
+      768
+    ],
+    "status": "ok"
+  },
+  {
+    "file": "05_qrcode/qr_crop.png",
+    "url": "本地已有",
+    "license": "本地已有",
+    "creator": "本地已有",
+    "note": "已裁切并放大二维码区域(最近邻)；裁切框(215,500,328,612)",
+    "size": [
+      678,
+      672
+    ],
+    "status": "ok"
+  },
+  {
+    "file": "05_qrcode/qr_code_01.jpg",
+    "url": "https://live.staticflickr.com/6124/6036239039_5cb05fb35c.jpg",
+    "license": "CC BY 2.0",
+    "creator": "aaronparecki",
+    "note": "干净独立二维码、白底",
+    "size": [
+      500,
+      325
+    ],
+    "status": "ok"
+  },
+  {
+    "file": "06_blob_count/screws_01.jpg",
+    "url": "https://live.staticflickr.com/8329/8079455340_c08d286ce4_b.jpg",
+    "license": "CC BY 2.0",
+    "creator": "Gemma Stiles",
+    "note": "多个螺丝散落、白底，部分虚焦",
+    "size": [
+      1024,
+      683
+    ],
+    "status": "ok"
+  },
+  {
+    "file": "06_blob_count/screws_02.jpg",
+    "url": "https://live.staticflickr.com/3915/14859226204_8c99b89aff_b.jpg",
+    "license": "Public Domain",
+    "creator": "Mussi Katz",
+    "note": "多个螺栓/螺母排列，绿底",
+    "size": [
+      1024,
+      683
+    ],
+    "status": "ok"
+  },
+  {
+    "file": "07_defect/scratch_01.jpg",
+    "url": "https://live.staticflickr.com/3399/3341425893_6582bfa9d9_b.jpg",
+    "license": "CC BY 2.0",
+    "creator": "shaire productions",
+    "note": "金属表面多处划痕",
+    "size": [
+      1024,
+      768
+    ],
+    "status": "ok"
+  },
+  {
+    "file": "07_defect/scratch_02.jpg",
+    "url": "https://live.staticflickr.com/4077/4747774811_f081dfdc86_b.jpg",
+    "license": "CC BY 2.0",
+    "creator": "shortformvideo",
+    "note": "金属表面划痕与污点",
+    "size": [
+      1024,
+      683
+    ],
+    "status": "ok"
+  },
+  {
+    "file": "08_pipe_wall/pipe_end_01.jpg",
+    "url": "https://live.staticflickr.com/7345/9290143742_d7ae7e8a9e_b.jpg",
+    "license": "CC BY 2.0",
+    "creator": "Barta IV",
+    "note": "多个管口正对镜头、内外圆清晰(首选)",
+    "size": [
+      1024,
+      768
+    ],
+    "status": "ok"
+  },
+  {
+    "file": "08_pipe_wall/pipe_water.jpg",
+    "url": "本地已有",
+    "license": "本地已有",
+    "creator": "本地已有",
+    "note": "水管阀门(非正对端面)，备用",
+    "size": [
+      1023,
+      685
+    ],
+    "status": "ok"
+  },
+  {
+    "file": "09_mark/mark_01.jpg",
+    "url": "本地已有",
+    "license": "本地已有",
+    "creator": "本地已有",
+    "note": "方/三角/星/圆多种Mark",
+    "size": [
+      768,
+      576
+    ],
+    "status": "ok"
+  },
+  {
+    "file": "09_mark/mark_02.jpg",
+    "url": "本地已有",
+    "license": "本地已有",
+    "creator": "本地已有",
+    "note": "多种Mark点",
+    "size": [
+      768,
+      576
+    ],
+    "status": "ok"
+  },
+  {
+    "file": "09_mark/mark_03.jpg",
+    "url": "本地已有",
+    "license": "本地已有",
+    "creator": "本地已有",
+    "note": "多种Mark点",
+    "size": [
+      768,
+      576
+    ],
+    "status": "ok"
+  },
+  {
+    "file": "10_calibration/circle_plate_01.jpg",
+    "url": "本地已有",
+    "license": "本地已有",
+    "creator": "本地已有",
+    "note": "标准几何标定板(圆/十字/圆弧)",
+    "size": [
+      1280,
+      1024
+    ],
+    "status": "ok"
+  },
+  {
+    "file": "10_calibration/circle_plate_02.jpg",
+    "url": "本地已有",
+    "license": "本地已有",
+    "creator": "本地已有",
+    "note": "标准几何标定板",
+    "size": [
+      1280,
+      1024
+    ],
+    "status": "ok"
+  },
+  {
+    "file": "10_calibration/checkerboard_01.jpg",
+    "url": "https://live.staticflickr.com/8476/8098572022_7d129c67ed_b.jpg",
+    "license": "CC BY 2.0",
+    "creator": "shaire productions",
+    "note": "黑白棋盘格图案",
+    "size": [
+      1024,
+      683
+    ],
+    "status": "ok"
+  }
+]

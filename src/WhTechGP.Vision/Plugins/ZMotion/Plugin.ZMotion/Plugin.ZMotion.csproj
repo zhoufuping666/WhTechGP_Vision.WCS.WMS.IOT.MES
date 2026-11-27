@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyName>Plugin.ZMotion</AssemblyName>
+    <RootNamespace>Plugin.ZMotion</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableUnsafeBinaryFormatterSerialization>true</EnableUnsafeBinaryFormatterSerialization>
+    <NoWarn>CS0618;CS8632;CS0168;CS0219;SYSLIB0011;CA1416;NU1701</NoWarn>
+  </PropertyGroup>
+
+  <!-- 只依赖视觉宿主：轴卡插件不使用任何相机 SDK / OpenCV / 主题库。
+       原配置多引了 MvCameraControl.Net（海康相机），会让运控插件被动加载相机驱动。 -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\WhTechGP.VisionHost\WhTechGP.VisionHost.csproj" />
+  </ItemGroup>
+
+</Project>

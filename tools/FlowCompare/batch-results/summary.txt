@@ -1,0 +1,69 @@
+=== RUN 01-csharp-script ===
+exit=0
+  模块数 1 输出项 2
+    C#脚本 
+=== RUN 02-hregion ===
+exit=124
+  ERROR System.InvalidOperationException: 无法取得 CurrentProject     at Program.Main(String[] args) in D:\WorkBuddy\WhTechGP\tools\
+=== RUN 03-test ===
+exit=0
+  模块数 1 输出项 0
+    采集图像 
+=== RUN 04-create-roi ===
+exit=0
+  模块数 2 输出项 6
+    采集图像 
+    创建ROI 
+=== RUN 05-var-define ===
+exit=0
+  模块数 9 输出项 10
+    延时工具 
+    延时工具1 
+    延时工具2 
+    如果 
+    变量定义 
+    如果1 
+    采集图像 
+    结束1 
+    结束 
+=== RUN 06-tube-measure ===
+exit=0
+  模块数 12 输出项 38
+    采集图像 
+    模板匹配 
+    坐标补正开始 
+    外圆测量 
+    内圆测量 
+    坐标补正结束 
+    变量设置 
+    如果 
+    数据显示 
+    否则 
+    数据显示1 
+    结束 
+=== RUN 07-loop ===
+exit=0
+  模块数 15 输出项 21
+    延时工具 
+    延时工具1 
+    延时工具2 
+    如果 
+    如果1 
+    延时工具3 
+    结束1 
+    延时工具4 
+    结束 
+    循环开始 
+    停止循环 
+    延时工具5 
+    采集图像 
+    延时工具6 
+    循环结束 
+=== RUN 08-matching ===
+exit=0
+  模块数 2 输出项 9
+    采集图像 
+    模板匹配 
+=== RUN 09-mindvision ===
+exit=1
+  ERROR System.InvalidOperationException: BinDeserialize 返回 null（方案加载失败）     at Program.Main(String[] args) in D:\WorkBuddy\WhTe

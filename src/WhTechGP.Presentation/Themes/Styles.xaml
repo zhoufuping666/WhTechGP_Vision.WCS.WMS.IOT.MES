@@ -1,0 +1,75 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ==========================================================================================
+         通用样式（供平台页面与第三方插件复用）
+         ________________==========================================================================
+         设计约束（作为开源底座必须遵守）：
+           1. 所有颜色一律走 Gp.Brush.* 语义令牌 —— ThemeService 换肤 / 深色模式只改写这一套。
+              早期这里用的是 MaterialDesign.Brush.*，切到「暖砂」「工业深色」等主题时，
+              MaterialDesign 令牌不跟随 Gp 调色板，出现「一半页面没换肤」的割裂。
+           2. 所有字号走 App*FontSize 动态令牌 —— 现场放大字号时这些文字必须一起变大，
+              写死 FontSize 会让「字号缩放」在部分页面失效。
+           3. 层次优先用 1px 边框 + 表面色表达，不用 DropShadowEffect：
+              WPF 阴影是 CPU 软件渲染，在滚动列表 / 频繁刷新的看板上是真实开销。
+         ========================================================================================== -->
+
+    <!-- 抽屉菜单列表项：无背景高亮覆盖，插件可直接复用 -->
+    <Style x:Key="NavListBoxItemStyle" TargetType="ListBoxItem">
+        <Setter Property="Padding" Value="8,10" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextRegular}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="Bd"
+                            Background="Transparent"
+                            CornerRadius="{DynamicResource GpCornerRadius}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Gp.Brush.RowHover}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Gp.Brush.RowSelected}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.PrimaryText}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 卡片：白/深随主题，1px 浅边表达层次，圆角走令牌（不再用软件渲染阴影） -->
+    <Style x:Key="CardStyle" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Gp.Brush.Card}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Gp.Brush.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource GpCardCornerRadius}" />
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="Margin" Value="8" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+    </Style>
+
+    <!-- 页面大标题 -->
+    <Style x:Key="PageTitleStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource AppTitleFontSize}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextPrimary}" />
+        <Setter Property="Margin" Value="0,0,0,12" />
+    </Style>
+
+    <!-- 说明文本 -->
+    <Style x:Key="CaptionStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource AppCaptionFontSize}" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextSecondary}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+</ResourceDictionary>

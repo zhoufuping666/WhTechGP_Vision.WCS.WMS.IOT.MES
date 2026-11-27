@@ -1,0 +1,14 @@
+<Project>
+  <!--
+    65 个插件工程从老式 csproj 转成 SDK 风格时，<Resource Include="...png"> 声明全部丢失
+    （SDK 默认只把 png 当 None，不进 WPF 资源清单）。后果：任何视图 XAML 用 pack URI 引用
+    本插件图片（如 GrabImageView 的 Icon="/Plugin.GrabImage;component/Assets/Images/Tool/GrabImage.png"）
+    都会在 InitializeComponent 抛 XamlParseException → IOException「找不到资源」，
+    双击流程项弹异常窗即此根因。宿主 WhTechGP.VisionHost.csproj 一直保留着这条声明，所以没炸。
+    这里在 Plugins 层统一补齐（Directory.Build.props 对本目录树内全部 SDK 工程生效，一处声明全覆盖）：
+    png 一律打进程序集资源；bin/obj 显式排除（自定义 ItemGroup 不吃 DefaultItemExcludes）。
+  -->
+  <ItemGroup>
+    <Resource Include="**\*.png" Exclude="bin\**;obj\**" />
+  </ItemGroup>
+</Project>

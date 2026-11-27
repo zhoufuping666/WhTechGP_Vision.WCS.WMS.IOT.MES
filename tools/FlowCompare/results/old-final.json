@@ -1,0 +1,27 @@
+﻿{
+  "tag": "old-final",
+  "vm": "圆管测量.vm",
+  "image": "synthetic-tube.png",
+  "modules": [
+    {"name": "采集图像", "status": "", "type": "Plugin.GrabImage.ViewModels.GrabImageViewModel"},
+    {"name": "模板匹配", "status": "", "type": "Plugin.Matching.ViewModels.MatchingViewModel"},
+    {"name": "坐标补正开始", "status": "", "type": "Plugin.Coordinate.ViewModels.CoordinateViewModel"},
+    {"name": "外圆测量", "status": "", "type": "Plugin.MeasureCircle.ViewModels.MeasureCircleViewModel"},
+    {"name": "内圆测量", "status": "", "type": "Plugin.MeasureCircle.ViewModels.MeasureCircleViewModel"},
+    {"name": "坐标补正结束", "status": "", "type": "Plugin.Coordinate.ViewModels.CoordinateViewModel"},
+    {"name": "变量设置", "status": "", "type": "Plugin.VarSet.ViewModels.VarSetViewModel"},
+    {"name": "如果", "status": "", "type": "Plugin.If.ViewModels.IfViewModel"},
+    {"name": "数据显示", "status": "", "type": "Plugin.DiplayData.ViewModels.DisplayDataViewModel"},
+    {"name": "否则", "status": "", "type": "Plugin.If.ViewModels.IfViewModel"},
+    {"name": "数据显示1", "status": "", "type": "Plugin.DiplayData.ViewModels.DisplayDataViewModel"},
+    {"name": "结束", "status": "", "type": "Plugin.If.ViewModels.IfViewModel"}
+  ],
+  "outputs": {
+  },
+  "globals": {
+    "bool0": {"value": "False", "type": "bool"},
+    "siza": {"value": "0.909900600000001", "type": "double"},
+    "double1": {"value": "0.042", "type": "double"},
+    "UpLimit": {"value": "1", "type": "double"}
+  }
+}

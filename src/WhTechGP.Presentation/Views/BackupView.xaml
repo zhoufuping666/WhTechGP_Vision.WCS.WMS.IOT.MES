@@ -1,0 +1,185 @@
+<UserControl x:Class="WhTechGP.Presentation.Views.BackupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lex="http://wpflocalizeextension.codeplex.com"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             TextElement.FontSize="{DynamicResource AppBaseFontSize}">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" LastChildFill="False">
+            <TextBlock Text="{lex:Loc Backup.Title}" Style="{StaticResource PageTitleStyle}" DockPanel.Dock="Left" />
+            <TextBlock Text="{Binding ProviderText}" DockPanel.Dock="Right" VerticalAlignment="Center"
+                       Foreground="{DynamicResource Gp.Brush.TextSecondary}" />
+        </DockPanel>
+
+        <!-- 工具缺失告警 -->
+        <!-- 工具缺失告警：走 Warning 语义令牌，换肤 / 深色模式下自动保持可读 -->
+        <Border Grid.Row="1" Margin="0,8,0,12" Padding="12" CornerRadius="{StaticResource GpCardCornerRadius}"
+                Background="{DynamicResource Gp.Brush.WarningBg}"
+                BorderBrush="{DynamicResource Gp.Brush.WarningBorder}" BorderThickness="1"
+                Visibility="{Binding ToolAvailable, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+            <StackPanel Orientation="Horizontal">
+                <materialDesign:PackIcon Kind="Alert" Width="20" Height="20"
+                                         Foreground="{DynamicResource Gp.Brush.Warning}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding ToolRequirement}" Margin="10,0,0,0"
+                           TextWrapping="Wrap" VerticalAlignment="Center"
+                           Foreground="{DynamicResource Gp.Brush.Warning}" />
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="420" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ===== 左：设置 ===== -->
+            <Border Grid.Column="0" Style="{StaticResource CardStyle}" VerticalAlignment="Top">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{lex:Loc Backup.Auto}"
+                               VerticalAlignment="Center" Margin="0,0,16,14" />
+                    <CheckBox Grid.Row="0" Grid.Column="1"
+                              IsChecked="{Binding AutoBackup, Mode=TwoWay}"
+                              VerticalAlignment="Center" Margin="0,0,0,14" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="{lex:Loc Backup.DailyTime}"
+                               VerticalAlignment="Center" Margin="0,0,16,14" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Width="160" HorizontalAlignment="Left"
+                             materialDesign:HintAssist.Hint="{lex:Loc Backup.TimeHint}"
+                             Text="{Binding BackupTime, UpdateSourceTrigger=PropertyChanged}"
+                             Margin="0,0,0,14" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="{lex:Loc Backup.Retention}"
+                               VerticalAlignment="Center" Margin="0,0,16,14" />
+                    <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,14">
+                        <TextBox Width="120" HorizontalAlignment="Left"
+                                 materialDesign:HintAssist.Hint="1 ~ 3650"
+                                 Text="{Binding RetentionDays, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{lex:Loc Backup.RetentionHint}" VerticalAlignment="Center" Margin="8,0,0,0"
+                                   Foreground="{DynamicResource Gp.Brush.TextSecondary}" />
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="{lex:Loc Backup.Directory}"
+                               VerticalAlignment="Center" Margin="0,0,16,14" />
+                    <TextBox Grid.Row="3" Grid.Column="1"
+                             materialDesign:HintAssist.Hint="{lex:Loc Backup.DirectoryHint}"
+                             Text="{Binding BackupDirectory, UpdateSourceTrigger=PropertyChanged}"
+                             Margin="0,0,0,14" />
+
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="{lex:Loc Backup.LastBackup}"
+                               VerticalAlignment="Center" Margin="0,0,16,14" />
+                    <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding LastBackupDisplay}"
+                               VerticalAlignment="Center" Margin="0,0,0,14" FontWeight="SemiBold"
+                               Foreground="{DynamicResource Gp.Brush.Primary}" />
+
+                    <StackPanel Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2"
+                                Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Command="{Binding BackupNowCommand}"
+                                Style="{StaticResource MaterialDesignRaisedButton}" Padding="16,6">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="DatabaseExport" Width="18" Height="18" VerticalAlignment="Center" />
+                                <TextBlock Text="{lex:Loc Backup.BackupNow}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Content="{lex:Loc Backup.SaveSettings}" Command="{Binding SaveCommand}"
+                                Style="{StaticResource MaterialDesignOutlinedButton}"
+                                Padding="16,6" Margin="12,0,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ===== 右：备份文件列表 ===== -->
+            <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0" Margin="0,0,0,12" LastChildFill="False">
+                        <TextBlock Text="{lex:Loc Backup.FileList}" FontWeight="SemiBold" VerticalAlignment="Center" DockPanel.Dock="Left" />
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="{lex:Loc Backup.Refresh}" Command="{Binding RefreshBackupsCommand}"
+                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                    Padding="12,4" Margin="0,0,8,0" />
+                            <Button Content="{lex:Loc Backup.OpenDirectory}" Command="{Binding OpenBackupFolderCommand}"
+                                    Style="{StaticResource MaterialDesignOutlinedButton}" Padding="12,4" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <DataGrid Grid.Row="1"
+                              ItemsSource="{Binding Backups}"
+                              SelectedItem="{Binding SelectedBackup}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              HeadersVisibility="Column"
+                              materialDesign:DataGridAssist.CellPadding="12 6">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{lex:Loc Backup.FileName}" Binding="{Binding FileName}" Width="*" />
+                            <DataGridTextColumn Header="{lex:Loc Backup.Size}" Binding="{Binding SizeText}" Width="90" />
+                            <DataGridTextColumn Header="{lex:Loc Backup.BackupTime}" Binding="{Binding CreatedAt, StringFormat=yyyy-MM-dd HH:mm:ss}" Width="160" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,12,0,0">
+                        <Button Command="{Binding RestoreCommand}"
+                                Style="{StaticResource MaterialDesignRaisedButton}"
+                                Padding="16,6" Background="{DynamicResource Gp.Brush.Danger}"
+                                BorderBrush="{DynamicResource Gp.Brush.Danger}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="DatabaseImport" Width="18" Height="18" VerticalAlignment="Center" />
+                                <TextBlock Text="{lex:Loc Backup.RestoreFrom}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Content="{lex:Loc Backup.DeleteFile}" Command="{Binding DeleteBackupCommand}"
+                                Style="{StaticResource MaterialDesignOutlinedButton}"
+                                Padding="16,6" Margin="12,0,0,0"
+                                Foreground="{DynamicResource Gp.Brush.Danger}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ===== 底部：进度 + 状态 ===== -->
+        <Grid Grid.Row="3" Margin="0,16,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <ProgressBar Grid.Row="0" Value="{Binding ProgressPercent}" Maximum="100" Height="6"
+                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <DockPanel Grid.Row="1" Margin="0,8,0,0" LastChildFill="False">
+                <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" DockPanel.Dock="Left"
+                           Foreground="{DynamicResource Gp.Brush.TextSecondary}" />
+                <TextBlock Text="{Binding ProgressText}" DockPanel.Dock="Right"
+                           Foreground="{DynamicResource Gp.Brush.Primary}" />
+            </DockPanel>
+        </Grid>
+    </Grid>
+</UserControl>

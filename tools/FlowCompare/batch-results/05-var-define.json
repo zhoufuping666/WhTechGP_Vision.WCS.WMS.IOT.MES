@@ -1,0 +1,40 @@
+﻿{
+  "tag": "05-var-define",
+  "vm": "05-var-define.vm",
+  "image": "x.png",
+  "modules": [
+    {"name": "延时工具", "status": "OK", "elapsedMs": "123", "type": "Plugin.Delay.ViewModels.DelayViewModel"},
+    {"name": "延时工具1", "status": "OK", "elapsedMs": "10", "type": "Plugin.Delay.ViewModels.DelayViewModel"},
+    {"name": "延时工具2", "status": "OK", "elapsedMs": "10", "type": "Plugin.Delay.ViewModels.DelayViewModel"},
+    {"name": "如果", "status": "NG", "elapsedMs": "4", "type": "Plugin.If.ViewModels.IfViewModel"},
+    {"name": "变量定义", "status": "OK", "elapsedMs": "0", "type": "Plugin.VarDefine.ViewModels.VarDefineViewModel"},
+    {"name": "如果1", "status": "OK", "elapsedMs": "0", "type": "Plugin.If.ViewModels.IfViewModel"},
+    {"name": "采集图像", "status": "OK", "elapsedMs": "0", "type": "Plugin.GrabImage.ViewModels.GrabImageViewModel"},
+    {"name": "结束1", "status": "OK", "elapsedMs": "0", "type": "Plugin.If.ViewModels.IfViewModel"},
+    {"name": "结束", "status": "OK", "elapsedMs": "0", "type": "Plugin.If.ViewModels.IfViewModel"}
+  ],
+  "outputs": {
+    "延时工具": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "123", "type": "int", "note": ""}
+    },
+    "延时工具1": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "10", "type": "int", "note": ""}
+    },
+    "延时工具2": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "10", "type": "int", "note": ""}
+    },
+    "如果": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "4", "type": "int", "note": ""}
+    },
+    "结束": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    }
+  },
+  "globals": {
+  }
+}

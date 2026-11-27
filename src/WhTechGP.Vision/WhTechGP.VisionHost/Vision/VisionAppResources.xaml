@@ -1,0 +1,69 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:avalonDock="https://github.com/Dirkster99/AvalonDock"
+    xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls">
+    <!--
+    视觉域「应用级」资源字典（WhTechGP.Plugins.Vision）。
+
+    与 VisionResources.xaml 的区别：本字典不带 MahApps 的隐式样式（CheckBox/TextBox/
+    RadioButton）与 Run 隐式样式——这两类会以 Application 级覆盖 GP 自身的
+    MaterialDesign 隐式样式与文字颜色，导致平台页面观感被视觉域劫持。
+    本字典只提供视觉弹窗（MetroWindow）运行所必需的主题色板、图标字体与样式库；
+    插入位置在 GP 自身词条之前，因此同名词条仍以 GP 为准。
+
+    完整版（含隐式样式）见 VisionResources.xaml，仅由 VisionPaneHost 在面板局部合并。
+    -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/SkinDark.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/HandyControl;component/Themes/Theme.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Controls.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Fonts.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/MahApps.Metro;component/Styles/Themes/Dark.Purple.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/VM.Start;component/Assets/Collection.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!--
+    表格主题化：视觉域各页面的 DataGrid 原来直接吃 MahApps 默认底（白底黑字），
+    在 GP 主题下就是一块「白板」。这里给表头/单元格一组跟随 Gp 语义色的样式，
+    由各页面显式引用（不改成隐式样式，避免覆盖掉各页原有的模板与行为）。
+
+    必须放在「应用级」字典里而不是面板级的 VisionResources.xaml：视觉视图多为饿汉单例
+    （GlobalVarView.Ins = new GlobalVarView()），静态构造早于被挂进 VisionPaneHost，
+    那时资源查找链上只有 Application 级字典，面板字典里的键解析不到会直接抛
+    TypeInitializationException，把整页变成「加载失败」。
+    -->
+    <Style x:Key="VisionDataGridColumnHeaderStyle" TargetType="DataGridColumnHeader"
+           BasedOn="{StaticResource MahApps.Styles.DataGridColumnHeader}">
+        <Setter Property="Background" Value="{DynamicResource Gp.Brush.Page}" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextPrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Gp.Brush.Border}" />
+        <Setter Property="BorderThickness" Value="0,0,1,1" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+
+    <Style x:Key="VisionDataGridCellStyle" TargetType="DataGridCell"
+           BasedOn="{StaticResource MahApps.Styles.DataGridCell}">
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextPrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Gp.Brush.Border}" />
+        <Setter Property="Padding" Value="6,3" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Style.Triggers>
+            <!--
+            MahApps 的单元格模板在选中态把前景刷成 MahApps.Brushes.Selected.Foreground（纯白），
+            而选中底色是平台语义色 Gp.Brush.RowSelected（浅蓝 #ECF5FF）—— 白字压浅蓝底等于看不见。
+            显式样式里不加这条触发器，基于 MahApps 的 IsSelected 触发器就会一直胜出，
+            所以「选中后文字变白」只在显式引用本样式的表格（如全局变量页）上出现。
+            -->
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextPrimary}" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextPrimary}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

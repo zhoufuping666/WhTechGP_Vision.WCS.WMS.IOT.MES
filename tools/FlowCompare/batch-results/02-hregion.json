@@ -1,0 +1,1 @@
+﻿{"tag":"02-hregion","error":"System.InvalidOperationException: 无法取得 CurrentProject     at Program.Main(String[] args) in D:\\WorkBuddy\\WhTechGP\\tools\\FlowCompare\\Runner\\Program.cs:line 87"}

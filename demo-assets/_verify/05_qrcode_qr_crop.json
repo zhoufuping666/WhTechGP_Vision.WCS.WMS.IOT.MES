@@ -1,0 +1,23 @@
+﻿{
+  "tag": "05_qrcode_qr_crop",
+  "vm": "05_qrcode_qr_crop.vm",
+  "image": "qr_crop.png",
+  "modules": [
+    {"name": "采集图像", "status": "OK", "elapsedMs": "629", "type": "Plugin.GrabImage.ViewModels.GrabImageViewModel"},
+    {"name": "二维码识别", "status": "OK", "elapsedMs": "32", "type": "Plugin.CRCode.ViewModels.QRCodeViewModel"}
+  ],
+  "outputs": {
+    "采集图像": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "629", "type": "int", "note": ""},
+      "图像": {"value": "<VM.OpenCv.Config.RImage>", "type": "CvImage", "note": ""}
+    },
+    "二维码识别": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "32", "type": "int", "note": ""},
+      "二维码信息": {"value": "WHTECH-PN-B7788-SN20261126B092", "type": "string", "note": ""}
+    }
+  },
+  "globals": {
+  }
+}

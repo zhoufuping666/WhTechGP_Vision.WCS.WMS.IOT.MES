@@ -1,0 +1,27 @@
+﻿{
+  "tag": "06_blob_count_nut_array",
+  "vm": "06_blob_count_nut_array.vm",
+  "image": "nut_array.png",
+  "modules": [
+    {"name": "采集图像", "status": "OK", "elapsedMs": "637", "type": "Plugin.GrabImage.ViewModels.GrabImageViewModel"},
+    {"name": "Blob计数", "status": "OK", "elapsedMs": "43", "type": "Plugin.Blob.ViewModels.BlobViewModel"}
+  ],
+  "outputs": {
+    "采集图像": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "637", "type": "int", "note": ""},
+      "图像": {"value": "<VM.OpenCv.Config.RImage>", "type": "CvImage", "note": ""}
+    },
+    "Blob计数": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "43", "type": "int", "note": ""},
+      "区域": {"value": "<OpenCvDotNet.CvRegion>", "type": "CvRegion", "note": ""},
+      "面积": {"value": "110821", "type": "double", "note": ""},
+      "X坐标": {"value": "647.9697800958302", "type": "double", "note": ""},
+      "Y坐标": {"value": "490.2267350050983", "type": "double", "note": ""},
+      "个数": {"value": "20", "type": "int", "note": ""}
+    }
+  },
+  "globals": {
+  }
+}

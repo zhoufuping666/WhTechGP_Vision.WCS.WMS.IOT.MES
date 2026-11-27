@@ -1,0 +1,27 @@
+﻿{
+  "tag": "06_blob_count_round_parts_tray",
+  "vm": "06_blob_count_round_parts_tray.vm",
+  "image": "round_parts_tray.png",
+  "modules": [
+    {"name": "采集图像", "status": "OK", "elapsedMs": "630", "type": "Plugin.GrabImage.ViewModels.GrabImageViewModel"},
+    {"name": "Blob计数", "status": "OK", "elapsedMs": "35", "type": "Plugin.Blob.ViewModels.BlobViewModel"}
+  ],
+  "outputs": {
+    "采集图像": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "630", "type": "int", "note": ""},
+      "图像": {"value": "<VM.OpenCv.Config.RImage>", "type": "CvImage", "note": ""}
+    },
+    "Blob计数": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "35", "type": "int", "note": ""},
+      "区域": {"value": "<OpenCvDotNet.CvRegion>", "type": "CvRegion", "note": ""},
+      "面积": {"value": "141491", "type": "double", "note": ""},
+      "X坐标": {"value": "609.0716229300804", "type": "double", "note": ""},
+      "Y坐标": {"value": "450.89559053226003", "type": "double", "note": ""},
+      "个数": {"value": "12", "type": "int", "note": ""}
+    }
+  },
+  "globals": {
+  }
+}

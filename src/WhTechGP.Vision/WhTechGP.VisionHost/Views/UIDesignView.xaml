@@ -1,0 +1,171 @@
+﻿<vc:VisionPaneUserControl
+    x:Class="VM.Start.Views.UIDesignView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:Outline="clr-namespace:ICSharpCode.WpfDesign.Designer.OutlineView;assembly=ICSharpCode.WpfDesign.Designer"
+    xmlns:WinFormHost="clr-namespace:System.Windows.Forms.Integration;assembly=WindowsFormsIntegration"
+    xmlns:avalonDock="https://github.com/Dirkster99/AvalonDock"
+    xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
+    xmlns:const="clr-namespace:VM.Start.Common.Const"
+    xmlns:convert="clr-namespace:VM.Start.Assets.Converter"
+    xmlns:cvt="clr-namespace:VM.Start.Assets.Converter"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:helper="clr-namespace:VM.Start.Common.Helper"
+    xmlns:hw="clr-namespace:VM.OpenCv;assembly=VM.OpenCv"
+    xmlns:lex="http://wpflocalizeextension.codeplex.com"
+    xmlns:local="clr-namespace:VM.Start.Views"
+    xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:rightControl="clr-namespace:VM.Start.Common.RightControl"
+    xmlns:sd="http://sharpdevelop.net"
+    xmlns:ser="clr-namespace:VM.Start.Services"
+    xmlns:uidesign="clr-namespace:VM.Start.UIDesign"
+    lex:LocalizeDictionary.DesignCulture="zh"
+    lex:LocalizeDictionary.OutputMissingKeys="True"
+    x:Name="window"
+    TextElement.FontSize="12"
+    TextElement.FontWeight="Medium"
+    TextElement.Foreground="{DynamicResource Gp.Brush.TextPrimary}"
+    xmlns:vc="clr-namespace:VM.Start.Vision">
+    <vc:VisionPaneUserControl.Resources>
+        <ResourceDictionary>
+            <ser:Solution x:Key="Solution" />
+        </ResourceDictionary>
+    </vc:VisionPaneUserControl.Resources>
+    <b:Interaction.Triggers>
+        <b:EventTrigger EventName="Loaded">
+            <helper:EventTriggerAction Command="{Binding LoadedCommand}" />
+        </b:EventTrigger>
+        <b:EventTrigger EventName="Closing">
+            <helper:EventTriggerAction Command="{Binding ClosingCommand}" />
+        </b:EventTrigger>
+    </b:Interaction.Triggers>
+    <DockPanel>
+        <!--
+        工具栏刻意不用 WPF 原生 ToolBar：ToolBar 的隐式样式会通过 TextElement.Foreground
+        这条附加属性把文字/图标刷成白色（为深色皮肤设计），优先级高于元素上写的 Foreground
+        本地值 —— 浅色主题下就是「浅底白图标」，整排按钮看不见。
+        改用 Border + StackPanel，颜色只由平台语义色决定，不再有第二套取色途径。
+        -->
+        <Border
+            DockPanel.Dock="Top"
+            Background="{DynamicResource Gp.Brush.Card}"
+            BorderBrush="{DynamicResource Gp.Brush.Border}"
+            BorderThickness="0,0,0,1"
+            Padding="8,2">
+        <StackPanel
+            Name="toolBar"
+            Orientation="Horizontal"
+            TextElement.Foreground="{DynamicResource Gp.Brush.TextPrimary}"
+            VerticalAlignment="Center">
+            <CheckBox
+                Content="{lex:Loc Key=Vision.UIDesignView.Enable_Layout}"
+                Foreground="{DynamicResource Gp.Brush.TextRegular}"
+                IsChecked="{Binding IsUseUIDesign}"
+                Style="{StaticResource MahApps.Styles.CheckBox}"
+                VerticalAlignment="Center" />
+            <Button
+                Command="{Binding NavOperateCommand}"
+                CommandParameter="Save"
+                Content=""
+                Style="{StaticResource NavOperateButtonStyle}"
+                ToolTip="{lex:Loc Key=Vision.Save}" />
+            <Button
+                Command="{Binding NavOperateCommand}"
+                CommandParameter="Import"
+                Content=""
+                Style="{StaticResource NavOperateButtonStyle}"
+                ToolTip="{lex:Loc Key=Vision.UIDesignView.Import}" />
+            <Button
+                Command="{Binding NavOperateCommand}"
+                CommandParameter="Export"
+                Content=""
+                Style="{StaticResource NavOperateButtonStyle}"
+                ToolTip="{lex:Loc Key=Vision.UIDesignView.Export}" />
+            <Button
+                Command="{Binding NavOperateCommand}"
+                CommandParameter="Undo"
+                Style="{StaticResource NavOperateButtonStyle}"
+                ToolTip="{lex:Loc Key=Vision.UIDesignView.Undo}">
+                <TextBlock Text="&#xe654;" />
+            </Button>
+            <Button
+                Command="{Binding NavOperateCommand}"
+                CommandParameter="Redo"
+                Style="{StaticResource NavOperateButtonStyle}"
+                ToolTip="{lex:Loc Key=Vision.UIDesignView.Redo}">
+                <TextBlock Text="&#xe84d;" />
+            </Button>
+            <Button
+                Command="{Binding NavOperateCommand}"
+                CommandParameter="Preview"
+                Style="{StaticResource NavOperateButtonStyle}"
+                ToolTip="{lex:Loc Key=Vision.UIDesignView.Preview}">
+                <TextBlock Text="&#xe716;" />
+            </Button>
+        </StackPanel>
+        </Border>
+        <DockingManager
+            Name="uxDockingManager"
+            ActiveContent="{Binding CurrentDocument, Mode=TwoWay, Converter={StaticResource ActiveDocumentConverter}}"
+            AllowMixedOrientation="True"
+            DocumentsSource="{Binding Documents}">
+            <!-- 主题不再写死：构造函数按 VisionThemeService.IsDark 选择，换肤时由 ApplyDockTheme 动态切换 -->
+            <DockingManager.Theme>
+                <Vs2013LightTheme />
+            </DockingManager.Theme>
+            <DockingManager.LayoutItemTemplateSelector>
+                <convert:PanesTemplateSelector>
+                    <convert:PanesTemplateSelector.DocumentTemplate>
+                        <DataTemplate>
+                            <uidesign:DocumentView />
+                        </DataTemplate>
+                    </convert:PanesTemplateSelector.DocumentTemplate>
+                </convert:PanesTemplateSelector>
+            </DockingManager.LayoutItemTemplateSelector>
+
+
+            <DockingManager.LayoutItemContainerStyleSelector>
+                <convert:PanesStyleSelector>
+                    <convert:PanesStyleSelector.DocumentStyle>
+                        <Style TargetType="{x:Type LayoutItem}">
+                            <Setter Property="LayoutItem.Title" Value="{Binding Model.Name}" />
+                            <Setter Property="LayoutItem.CanClose" Value="False" />
+                        </Style>
+                    </convert:PanesStyleSelector.DocumentStyle>
+                </convert:PanesStyleSelector>
+            </DockingManager.LayoutItemContainerStyleSelector>
+            <LayoutRoot>
+                <LayoutPanel Orientation="Horizontal">
+                    <LayoutAnchorablePaneGroup DockWidth="280" Orientation="Vertical">
+                        <LayoutAnchorablePane DockHeight="6*">
+                            <LayoutAnchorable Title="工具箱" ContentId="Toolbox">
+                                <local:UIToolboxView />
+                            </LayoutAnchorable>
+                        </LayoutAnchorablePane>
+                        <LayoutAnchorablePane DockHeight="3*">
+                            <LayoutAnchorable Title="文档大纲" ContentId="Outline">
+                                <Outline:Outline Root="{Binding CurrentDocument.OutlineRoot}" />
+                            </LayoutAnchorable>
+                        </LayoutAnchorablePane>
+                    </LayoutAnchorablePaneGroup>
+                    <LayoutDocumentPaneGroup>
+                        <LayoutDocumentPane x:Name="uxDocumentPane" />
+                    </LayoutDocumentPaneGroup>
+                    <LayoutAnchorablePaneGroup DockWidth="280" Orientation="Vertical">
+                        <LayoutAnchorablePane DockHeight="6*">
+                            <LayoutAnchorable Title="属性" ContentId="Properties">
+                                <sd:PropertyGridView Name="uxPropertyGridView" SelectedItems="{Binding DataContext.CurrentDocument.SelectionService.SelectedItems, ElementName=window, FallbackValue={x:Null}}" />
+                            </LayoutAnchorable>
+                        </LayoutAnchorablePane>
+                        <LayoutAnchorablePane DockHeight="2*">
+                            <LayoutAnchorable Title="缩略图" ContentId="Thumbnail">
+                                <sd:ThumbnailView Name="uxThumbnailView" DesignSurface="{Binding DataContext.CurrentDocument.DesignSurface, ElementName=window, FallbackValue={x:Null}}" />
+                            </LayoutAnchorable>
+                        </LayoutAnchorablePane>
+                    </LayoutAnchorablePaneGroup>
+                </LayoutPanel>
+            </LayoutRoot>
+        </DockingManager>
+    </DockPanel>
+</vc:VisionPaneUserControl>

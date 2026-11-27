@@ -1,0 +1,179 @@
+﻿<vc:VisionPaneUserControl x:Class="VM.Start.Views.CameraSetView"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                 xmlns:local="clr-namespace:VM.Start.Views"
+                 xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+                 xmlns:const="clr-namespace:VM.Start.Common.Const"
+                 xmlns:lex="http://wpflocalizeextension.codeplex.com"
+                 xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
+                 xmlns:helper="clr-namespace:VM.Start.Common.Helper"
+                 xmlns:cvt="clr-namespace:VM.Start.Assets.Converter"
+                 xmlns:rightControl="clr-namespace:VM.Start.Common.RightControl"
+                 xmlns:WinFormHost="clr-namespace:System.Windows.Forms.Integration;assembly=WindowsFormsIntegration"
+                 xmlns:hw="clr-namespace:VM.OpenCv;assembly=VM.OpenCv"
+                 lex:LocalizeDictionary.DesignCulture="zh"
+                 lex:LocalizeDictionary.OutputMissingKeys="True"
+                 mc:Ignorable="d"
+                 TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+                 TextElement.FontWeight="Medium"
+                 TextElement.FontSize="12"
+                 Loaded="window_Loaded"
+                 x:Name="window"
+                 
+    xmlns:vc="clr-namespace:VM.Start.Vision">
+    <vc:VisionPaneUserControl.Resources>
+        <ResourceDictionary>
+            <cvt:Bool2VisibilityConverter x:Key="Bool2VisibilityConverter"/>
+            <cvt:Bool2ColorConverter x:Key="Bool2ColorConverter"/>
+            <rightControl:RightControl x:Key="RightControl"></rightControl:RightControl>
+        </ResourceDictionary>
+    </vc:VisionPaneUserControl.Resources>
+    <Grid Margin="0 1">
+        <Grid.RowDefinitions>
+            <RowDefinition/>
+            <RowDefinition Height="55"/>
+        </Grid.RowDefinitions>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="380"/>
+                <ColumnDefinition Width="4"/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="1.5*" MinHeight="200"/>
+                    <RowDefinition Height="1*"/>
+                    <RowDefinition Height="80"/>
+                </Grid.RowDefinitions>
+                <Border x:Name="bd" Grid.Row="0">
+                    <GroupBox Header="{lex:Loc Key=Vision.CameraSetView.Camera_List}" Height="{Binding ElementName=bd,Path=ActualHeight}" VerticalAlignment="Top" Width="{Binding ElementName=bd,Path=ActualWidth}" HorizontalAlignment="Left" Margin="2 0 0 0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="AUTO"/>
+                                <RowDefinition Height="AUTO"/>
+                                <RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="5 2">
+                                <TextBlock Text="相机类型:" VerticalAlignment="Center"/>
+                                <ComboBox Width="130" Height="25" BorderThickness="0 0 0 1" Margin="5 0" x:Name="cmbCameraType"
+                                          ItemsSource="{Binding CameraTypes}" SelectedItem="{Binding CameraType}" SelectionChanged="cmbCameraType_SelectionChanged" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="5 2">
+                                <TextBlock Text="相机序号:" VerticalAlignment="Center"/>
+                                <ComboBox Width="130" Height="25" BorderThickness="0 0 0 1" Margin="5 0" x:Name="cmbCameraNo"
+                                          ItemsSource="{Binding CameraNos}" DisplayMemberPath="SerialNO" SelectedValuePath="SerialNO"/>
+                                <Button  Content="&#xe657;" Width="30" Height="26" FontFamily="{DynamicResource iconfont}" FontSize="18" 
+                                                 Background="{StaticResource MahApps.Brushes.Accent4}"
+                                                 BorderBrush="{StaticResource MahApps.Brushes.Accent4}" 
+                                                 ToolTip="{lex:Loc Key=Vision.CameraSetView.Add}" Command="{Binding DataOperateCommand}" CommandParameter="Add"/>
+                                <Button  Content="&#xe692;"  Width="30" Height="26" FontFamily="{DynamicResource iconfont}" FontSize="18" 
+                                                 Background="{StaticResource MahApps.Brushes.Accent4}"
+                                                 BorderBrush="{StaticResource MahApps.Brushes.Accent4}" Margin="5 0" 
+                                                 ToolTip="{lex:Loc Key=Vision.CameraSetView.Delete}" Command="{Binding DataOperateCommand}" CommandParameter="Delete"/>
+                                <Button  Content="&#xe635;" Width="30" Height="26" FontFamily="{DynamicResource iconfont}" FontSize="18" 
+                                                 Background="{StaticResource MahApps.Brushes.Accent4}"
+                                                 BorderBrush="{StaticResource MahApps.Brushes.Accent4}"
+                                                 ToolTip="{lex:Loc Key=Vision.CameraSetView.Edit}" Command="{Binding DataOperateCommand}" CommandParameter="Modify"/>
+                            </StackPanel>
+                            <DataGrid Grid.Row="2" AutoGenerateColumns="False" x:Name="dg"
+                                                  EnableColumnVirtualization="True"
+                                                  EnableRowVirtualization="True"
+                                                  VirtualizingPanel.IsVirtualizing="True"
+                                                  ItemsSource="{Binding CameraModels}" SelectedItem="{Binding SelectedCameraModel}" SelectedIndex="{Binding SelectedIndex}"
+                                                  FontSize="12" 
+                                                  RowHeaderWidth="20"
+                                                  SelectionUnit="FullRow"
+                                                  HeadersVisibility="Column"
+                                                  GridLinesVisibility="All"
+                                                  IsReadOnly="True" CanUserAddRows="False" SelectedCellsChanged="dg_SelectedCellsChanged">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="{lex:Loc Key=Vision.CameraSetView.Name}" IsReadOnly="True" Width="auto">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding CameraNo,UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="{lex:Loc Key=Vision.CameraSetView.Remark}" IsReadOnly="False" Width="*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBox Text="{Binding Remarks}" HorizontalAlignment="Left" BorderThickness="0" Background="Transparent"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <DataGridTemplateColumn Header="{lex:Loc Key=Vision.CameraSetView.Connection_Status}" IsReadOnly="True" Width="auto">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Border Width="18" Height="18" CornerRadius="9" Background="{Binding Connected,Converter={StaticResource Bool2ColorConverter}}"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </GroupBox>
+                </Border>
+                <Border  Grid.Row="1">
+                    <GroupBox Header="{lex:Loc Key=Vision.CameraSetView.Camera_Parameters}" Height="auto" Width="{Binding ElementName=bd,Path=ActualWidth}" HorizontalAlignment="Left" Margin="2 0 0 0">
+                        <StackPanel VerticalAlignment="Top" HorizontalAlignment="Left" Margin="5 10 0 0">
+                            <StackPanel Orientation="Horizontal" Margin="0 10">
+                                <TextBlock Text="当前相机:" VerticalAlignment="Center" Width="60"/>
+                                <TextBox BorderThickness="0 0 0 1"  Width="200" Margin="5 0" IsReadOnly="False" Text="{Binding SelectedCameraModel.CameraNo,UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0 10">
+                                <TextBlock Text="触发模式:" VerticalAlignment="Center" Width="60"/>
+                                <ComboBox BorderThickness="0 0 0 1" Width="200" Margin="5 0" 
+                                          SelectedItem="{Binding SelectedCameraModel.TrigMode}" 
+                                          ItemsSource="{Binding SelectedCameraModel.TrigModes}"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0 10">
+                                <TextBlock Text="曝光:" VerticalAlignment="Center" Width="60"/>
+                                <mah:NumericUpDown BorderThickness="0 0 0 1"  Width="200" Margin="5 0" Value="{Binding SelectedCameraModel.ExposeTime}"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0 10">
+                                <TextBlock Text="增益:" VerticalAlignment="Center" Width="60"/>
+                                <mah:NumericUpDown BorderThickness="0 0 0 1"  Width="200" Margin="5 0" Value="{Binding SelectedCameraModel.Gain}"/>
+                            </StackPanel>
+
+                        </StackPanel>
+                    </GroupBox>
+                </Border>
+                <Border  Grid.Row="2">
+                    <GroupBox Header="{lex:Loc Key=Vision.CameraSetView.Camera_Operations}" Height="auto" Width="{Binding ElementName=bd,Path=ActualWidth}" HorizontalAlignment="Left" Margin="2 0 0 0">
+                        <StackPanel Margin="5 10 0 0">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="{lex:Loc Key=Vision.CameraSetView.Connect}" Margin="5 0" Command="{Binding ButtonOperateCommand}" CommandParameter="Connect"/>
+                                <Button Content="{lex:Loc Key=Vision.CameraSetView.Disconnect}" Margin="5 0" Command="{Binding ButtonOperateCommand}" CommandParameter="Disconnect"/>
+                                <Button Content="{lex:Loc Key=Vision.CameraSetView.Single_Capture}" Margin="5 0" Command="{Binding ButtonOperateCommand}" CommandParameter="SingleAcq"/>
+                                <Button Content="{lex:Loc Key=Vision.CameraSetView.Continuous_Capture}" Margin="5 0" Command="{Binding ButtonOperateCommand}" CommandParameter="ContinuousAcq"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+                </Border>
+
+            </Grid>
+            <GridSplitter Grid.Column="1"/>
+            <Grid Grid.Column="2">
+                <WinFormHost:WindowsFormsHost Margin="5" x:Name="winFormHost">
+                </WinFormHost:WindowsFormsHost>
+
+            </Grid>
+        </Grid>
+
+        <Border Grid.Row="1" BorderBrush="{DynamicResource Gp.Brush.Border}" BorderThickness="0 0.5 0 0">
+            <DockPanel LastChildFill="True">
+                <StackPanel Margin="10 0 0 0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="btnCancel" Content="{lex:Loc Key=Vision.CameraSetView.Cancel}" HorizontalAlignment="Right" Margin="10 0" Click="btnCancel_Click"/>
+                    <Button x:Name="btnConfirm" Content="{lex:Loc Key=Vision.CameraSetView.OK}" HorizontalAlignment="Right" Margin="10 0" Command="{Binding ConfirmCommand}"
+                            Background="#FFFF2000" BorderBrush="#FFFF2000"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+    </Grid>
+</vc:VisionPaneUserControl>

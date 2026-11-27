@@ -1,0 +1,171 @@
+<Window x:Class="WhTechGP.Presentation.Views.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:lex="http://wpflocalizeextension.codeplex.com"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="{Binding AppTitle}"
+        Width="500" Height="608"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        AllowsTransparency="False"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        FontFamily="{DynamicResource GpFontFamily}"
+        TextElement.FontSize="{DynamicResource AppBaseFontSize}"
+        TextElement.Foreground="{DynamicResource Gp.Brush.TextRegular}"
+        Background="{DynamicResource Gp.Brush.Card}">
+
+    <shell:WindowChrome.WindowChrome>
+        <!-- 无边框窗口不能自己实现拖拽/最大化，交给 WindowChrome 处理，避免自绘标题栏的经典坑 -->
+        <shell:WindowChrome CaptionHeight="44" ResizeBorderThickness="0" GlassFrameThickness="0" CornerRadius="0" />
+    </shell:WindowChrome.WindowChrome>
+
+    <!--
+      登录页布局（精简设计）：整屏深色底 + 左上品牌 + 中央白色登录卡片 + 左下欢迎语 + 版本号。
+      · 不再做左右分栏与平面插画，去掉「手机 / 二维码 / 注册 / 微信 / GitHub / Gmail / LinkedIn」
+        等无后端的假入口——作为开源底座，占位按钮只会让二次开发者误以为功能存在。
+      · 品牌 Logo（图标 / 渐变色 / 产品名）全部绑定 IBrandingService，换皮改 appsettings.json 即可。
+      · 所有字号走 App*FontSize 动态令牌，现场放大字号时标题 / 提示同步缩放。
+    -->
+    <Border BorderBrush="{DynamicResource Gp.Brush.BorderStrong}" BorderThickness="1">
+        <Grid Background="{DynamicResource Gp.Brush.Nav}">
+            <!-- ===== 整屏背景：走平台主题令牌，换肤时与顶栏/侧栏同步 ===== -->
+
+            <!-- 背景装饰：两枚极淡的大圆，做出纵深但不抢主体 -->
+            <Canvas ClipToBounds="True" IsHitTestVisible="False">
+                <Ellipse Canvas.Left="-90" Canvas.Top="360" Width="300" Height="300"
+                         Fill="{DynamicResource Gp.Brush.NavLine}" Opacity="0.35" />
+                <Ellipse Canvas.Left="300" Canvas.Top="-80" Width="240" Height="240"
+                         Fill="{DynamicResource Gp.Brush.NavLine}" Opacity="0.25" />
+            </Canvas>
+
+            <!-- ===== 左上：品牌 Logo + 产品名 ===== -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top"
+                        Margin="36,34,0,0" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                <Border Width="34" Height="34" CornerRadius="8" Background="{Binding LogoBrush}">
+                    <materialDesign:PackIcon Kind="{Binding LogoIconKind, Converter={StaticResource StringToPackIconKindConverter}}"
+                                             Width="20" Height="20"
+                                             HorizontalAlignment="Center" VerticalAlignment="Center"
+                                             Foreground="White" />
+                </Border>
+                <TextBlock Text="{Binding AppTitle}" FontSize="{DynamicResource AppSubTitleFontSize}" FontWeight="Bold"
+                           Foreground="{DynamicResource Gp.Brush.NavText}" Margin="12,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <!-- ===== 右上：关闭 ===== -->
+            <Button HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,4,0"
+                    Width="30" Height="30" Click="OnCloseClick"
+                    ToolTip="{lex:Loc Common.Close}"
+                    shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                    Foreground="{DynamicResource Gp.Brush.TextPrimary}">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{DynamicResource Gp.Brush.Card}" Width="30" Height="30">
+                            <materialDesign:PackIcon Kind="Close" Width="18" Height="18"
+                                                     HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                     Foreground="{DynamicResource Gp.Brush.TextPrimary}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Gp.Brush.RowHover}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Gp.Brush.RowSelected}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+
+            <!-- ===== 中央：登录卡片 ===== -->
+            <Border Width="356" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Margin="0,10,0,30"
+                    Background="{DynamicResource Gp.Brush.Card}"
+                    CornerRadius="{StaticResource GpCardCornerRadius}"
+                    BorderBrush="{DynamicResource Gp.Brush.Border}"
+                    BorderThickness="1">
+                <Border.Effect>
+                    <!-- 单张静态卡片的一次性阴影：不随列表刷新，开销可忽略；浮层层次靠它区分于深底 -->
+                    <DropShadowEffect BlurRadius="24" ShadowDepth="6" Opacity="0.28" Color="#000000" />
+                </Border.Effect>
+
+                <StackPanel Margin="30,28,30,30">
+                    <!-- 登录标题 -->
+                    <TextBlock Text="{lex:Loc Login}" FontSize="{DynamicResource AppTitleFontSize}"
+                               FontWeight="Bold" HorizontalAlignment="Center"
+                               Foreground="{DynamicResource Gp.Brush.TextPrimary}"
+                               Margin="0,0,0,24" />
+
+                    <!-- 账号 -->
+                    <Grid Margin="0,0,0,14">
+                        <TextBox x:Name="UserNameBox"
+                                 Style="{StaticResource GpTextBox}"
+                                 Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged}"
+                                 Tag="{lex:Loc UserName}"
+                                 Padding="38,0,12,0" />
+                        <materialDesign:PackIcon Kind="AccountOutline" Width="17" Height="17"
+                                                 HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                 Margin="12,0,0,0" IsHitTestVisible="False"
+                                                 Foreground="{DynamicResource Gp.Brush.TextPlaceholder}" />
+                    </Grid>
+
+                    <!-- 密码 -->
+                    <Grid Margin="0,0,0,14">
+                        <PasswordBox x:Name="PasswordInput"
+                                     Style="{StaticResource GpPasswordBox}"
+                                     PasswordChanged="OnPasswordChanged"
+                                     Padding="38,0,12,0" />
+                        <TextBlock x:Name="PasswordHint" Text="{lex:Loc Password}"
+                                   Margin="38,0,12,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                   Foreground="{DynamicResource Gp.Brush.TextPlaceholder}" />
+                        <materialDesign:PackIcon Kind="LockOutline" Width="17" Height="17"
+                                                 HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                 Margin="12,0,0,0" IsHitTestVisible="False"
+                                                 Foreground="{DynamicResource Gp.Brush.TextPlaceholder}" />
+                    </Grid>
+
+                    <!-- 记住我 / 忘记密码 -->
+                    <Grid Margin="0,0,0,20">
+                        <CheckBox Content="{lex:Loc Login.Remember}"
+                                  Style="{StaticResource GpCheckBox}"
+                                  IsChecked="{Binding RememberMe, Mode=TwoWay}"
+                                  HorizontalAlignment="Left" />
+                        <Button Content="{lex:Loc Login.Forgot}"
+                                Style="{StaticResource GpLinkButton}"
+                                Padding="0"
+                                HorizontalAlignment="Right"
+                                Click="OnForgotClick" />
+                    </Grid>
+
+                    <!-- 错误提示 -->
+                    <TextBlock Text="{Binding ErrorMessage}"
+                               Foreground="{DynamicResource Gp.Brush.Danger}"
+                               FontSize="{DynamicResource AppSmallFontSize}"
+                               TextWrapping="Wrap" Margin="0,0,0,10"
+                               Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}" />
+
+                    <!-- 登录 -->
+                    <Button Content="{lex:Loc Login}" IsDefault="True"
+                            Command="{Binding LoginCommand}"
+                            Style="{StaticResource GpButtonPrimary}"
+                            Height="42" MinWidth="0" Margin="0"
+                            FontSize="{DynamicResource AppBaseFontSize}" />
+                </StackPanel>
+            </Border>
+
+            <!-- ===== 左下：欢迎语 + 版本 ===== -->
+            <StackPanel HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="36,0,0,30">
+                <TextBlock Text="{lex:Loc LoginTitle}" FontWeight="SemiBold"
+                           FontSize="{DynamicResource AppTitleFontSize}"
+                           Foreground="{DynamicResource Gp.Brush.NavText}" TextWrapping="Wrap" />
+                <TextBlock Text="{lex:Loc LoginSubtitle}"
+                           FontSize="{DynamicResource AppCaptionFontSize}" Margin="0,10,0,0"
+                           Foreground="{DynamicResource Gp.Brush.NavTextMuted}" TextWrapping="Wrap" />
+                <TextBlock FontSize="{DynamicResource AppCaptionFontSize}" Foreground="{DynamicResource Gp.Brush.NavTextMuted}"
+                           Margin="0,22,0,0" Text="{Binding VersionText}" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

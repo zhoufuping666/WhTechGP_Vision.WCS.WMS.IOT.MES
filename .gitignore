@@ -1,0 +1,59 @@
+# Visual Studio / Rider 用户配置
+.vs/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# 编译产物
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Bb]uild/
+artifacts/
+*.dll
+*.exe
+*.pdb
+*.cache
+
+# 运行时生成（数据库 / 日志 / 布局 / 插件清单）
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.sqlite
+Logs/
+DockLayout/
+Plugins/plugins.json
+
+# 说明：appsettings.json 已是零敏感的 SQLite 默认配置，纳入版本控制以便 clone 后直接运行。
+# 需要连 MySQL/SQL Server 时，参照 appsettings.example.json 修改本地配置。
+
+# 临时脚本与备份
+*.tmp
+*.bak
+*.pyc
+__pycache__/
+
+# 项目工具数据（非开源资产）
+.workbuddy/
+
+# 构建产物
+bin/
+obj/
+*.user
+.vs/
+
+# 用户提供的界面参考截图（临时对照材料，不入库）
+docs/视觉界面截图/
+
+# 视觉域运行时生成（按当前工作目录写出的配置/配方）
+ConfigFile/
+Recipe/
+
+# 授权签发私钥：只留签发机，严禁随发布包/仓库分发
+license-private-key.xml

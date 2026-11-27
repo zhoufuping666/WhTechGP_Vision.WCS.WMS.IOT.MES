@@ -1,0 +1,33 @@
+﻿{
+  "tag": "07_defect_scratch_02",
+  "vm": "07_defect_scratch_02.vm",
+  "image": "scratch_02.png",
+  "modules": [
+    {"name": "采集图像", "status": "OK", "elapsedMs": "629", "type": "Plugin.GrabImage.ViewModels.GrabImageViewModel"},
+    {"name": "预先处理", "status": "OK", "elapsedMs": "50", "type": "Plugin.PerProcessing.ViewModels.PerProcessingViewModel"},
+    {"name": "缺陷检测", "status": "OK", "elapsedMs": "25", "type": "Plugin.Blob.ViewModels.BlobViewModel"}
+  ],
+  "outputs": {
+    "采集图像": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "629", "type": "int", "note": ""},
+      "图像": {"value": "<VM.OpenCv.Config.RImage>", "type": "CvImage", "note": ""}
+    },
+    "预先处理": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "50", "type": "int", "note": ""},
+      "预处理图像": {"value": "<OpenCvDotNet.CvImage>", "type": "CvImage", "note": ""}
+    },
+    "缺陷检测": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "25", "type": "int", "note": ""},
+      "区域": {"value": "<OpenCvDotNet.CvRegion>", "type": "CvRegion", "note": ""},
+      "面积": {"value": "9531", "type": "double", "note": ""},
+      "X坐标": {"value": "625.5895498898332", "type": "double", "note": ""},
+      "Y坐标": {"value": "360.0198300283286", "type": "double", "note": ""},
+      "个数": {"value": "944", "type": "int", "note": ""}
+    }
+  },
+  "globals": {
+  }
+}

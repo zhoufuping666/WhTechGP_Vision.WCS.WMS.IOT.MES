@@ -1,0 +1,282 @@
+<UserControl x:Class="WhTechGP.Presentation.Views.RoleManagementView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lex="http://wpflocalizeextension.codeplex.com"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:vm="clr-namespace:WhTechGP.Application.ViewModels;assembly=WhTechGP.Application"
+             TextElement.FontSize="{DynamicResource AppBaseFontSize}">
+    <UserControl.Resources>
+        <HierarchicalDataTemplate DataType="{x:Type vm:MenuPermissionNode}"
+                                  ItemsSource="{Binding Children}">
+            <CheckBox Style="{StaticResource GpCheckBox}"
+                      IsChecked="{Binding IsChecked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                      Content="{Binding Name}" Margin="0,2" />
+        </HierarchicalDataTemplate>
+
+        <!-- 权限码按分组折叠 -->
+        <CollectionViewSource x:Key="GroupedPermissions" Source="{Binding Permissions}">
+            <CollectionViewSource.GroupDescriptions>
+                <PropertyGroupDescription PropertyName="Group" />
+            </CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
+
+        <!-- 树节点容器：默认 WPF 模板在浅色卡片里会露出系统灰，这里统一到 Gp 令牌 -->
+        <Style x:Key="GpTreeViewItem" TargetType="TreeViewItem">
+            <Setter Property="Padding" Value="2,1" />
+            <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextRegular}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontFamily" Value="{DynamicResource GpFontFamily}" />
+            <Setter Property="IsExpanded" Value="True" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+        </Style>
+
+        <!-- 分栏卡片：白底、1px 浅边、圆角，标题行下压一条分隔线 -->
+        <Style x:Key="GpSectionPanel" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource Gp.Brush.Card}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Gp.Brush.Border}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="{StaticResource GpCardCornerRadius}" />
+            <Setter Property="ClipToBounds" Value="True" />
+        </Style>
+
+        <Style x:Key="GpSectionHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextPrimary}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!-- 小尺寸工具按钮（全选 / 清空） -->
+        <Style x:Key="GpMiniButton" TargetType="Button" BasedOn="{StaticResource GpButton}">
+            <Setter Property="Height" Value="28" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ============================ 标题 + 动作 ============================ -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,12" LastChildFill="False">
+            <TextBlock Text="{lex:Loc Role.Title}" Style="{DynamicResource GpPageTitle}" DockPanel.Dock="Left" />
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="{lex:Loc Role.New}" Command="{Binding BeginAddCommand}"
+                        Style="{StaticResource GpButtonPrimary}" />
+                <Button Content="{lex:Loc Role.Copy}" Command="{Binding CopyCommand}"
+                        Style="{StaticResource GpButton}" />
+                <Button Content="{lex:Loc Role.Delete}" Command="{Binding DeleteCommand}"
+                        Style="{StaticResource GpButtonDanger}" Margin="0" />
+            </StackPanel>
+        </DockPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="330" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ===== 左：角色列表 ===== -->
+            <Border Grid.Column="0" Style="{StaticResource GpSectionPanel}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="{DynamicResource Gp.Brush.TableHeader}"
+                            BorderBrush="{DynamicResource Gp.Brush.Border}"
+                            BorderThickness="0,0,0,1" Padding="14,10">
+                        <TextBlock Text="{lex:Loc Role.List}" Style="{StaticResource GpSectionHeader}" />
+                    </Border>
+
+                    <ListBox Grid.Row="1"
+                             ItemsSource="{Binding Roles}"
+                             SelectedItem="{Binding SelectedRole}"
+                             BorderThickness="0"
+                             Background="Transparent">
+                        <ListBox.ItemContainerStyle>
+                            <!-- 必须逐项撑满：ListBoxItem 默认 HorizontalContentAlignment=Left，
+                                 右边那个「内置」标签靠 DockPanel.Dock=Right 定位，不撑满就贴不到右边 -->
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Padding" Value="8,4" />
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="4,6">
+                                    <DockPanel LastChildFill="False">
+                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource Gp.Brush.TextPrimary}"
+                                                   DockPanel.Dock="Left" />
+                                        <Border DockPanel.Dock="Right"
+                                                Style="{StaticResource GpTagPrimary}"
+                                                Visibility="{Binding IsBuiltIn, Converter={StaticResource BoolToVisibilityConverter}}">
+                                            <TextBlock Text="{lex:Loc Role.BuiltIn}" Style="{StaticResource GpTagTextPrimary}" />
+                                        </Border>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding RoleCode}" FontSize="{DynamicResource AppCaptionFontSize}" Margin="0,2,0,0"
+                                               Foreground="{DynamicResource Gp.Brush.TextSecondary}" />
+                                    <TextBlock FontSize="{DynamicResource AppCaptionFontSize}" Margin="0,2,0,0"
+                                               Foreground="{DynamicResource Gp.Brush.TextSecondary}">
+                                        <Run Text="{lex:Loc Role.UsersLabel}" /><Run Text="{Binding UserCount, Mode=OneWay}" />
+                                        <Run Text="{lex:Loc Role.MenusLabel}" /><Run Text="{Binding MenuCount, Mode=OneWay}" />
+                                        <Run Text="{lex:Loc Role.PermsLabel}" /><Run Text="{Binding PermissionCount, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <!-- ===== 右：角色详情 + 权限 ===== -->
+            <Border Grid.Column="2" Style="{StaticResource GpSectionPanel}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- 角色基本信息 -->
+                    <Grid Grid.Row="0" Margin="14,14,14,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBox Grid.Column="0"
+                                 Style="{StaticResource GpTextBox}"
+                                 Tag="{lex:Loc Role.Code}"
+                                 Text="{Binding EditRoleCode, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <TextBox Grid.Column="2"
+                                 Style="{StaticResource GpTextBox}"
+                                 Tag="{lex:Loc Role.Name}"
+                                 Text="{Binding EditRoleName, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <Button Grid.Column="4" Content="{lex:Loc Role.Save}" Command="{Binding SaveCommand}"
+                                Style="{StaticResource GpButtonPrimary}" Margin="0" />
+                    </Grid>
+
+                    <!-- 权限：菜单树 + 操作权限码 -->
+                    <Grid Grid.Row="1" Margin="14,0,14,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- 菜单权限 -->
+                        <Border Grid.Column="0" Style="{StaticResource GpSectionPanel}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                                <Border Grid.Row="0" Background="{DynamicResource Gp.Brush.TableHeader}"
+                                        BorderBrush="{DynamicResource Gp.Brush.Border}"
+                                        BorderThickness="0,0,0,1" Padding="12,8">
+                                    <DockPanel LastChildFill="False">
+                                        <TextBlock DockPanel.Dock="Left"
+                                                   Text="{lex:Loc Role.MenuPermission}"
+                                                   Style="{StaticResource GpSectionHeader}" />
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                            <Button Content="{lex:Loc Role.SelectAll}" Command="{Binding SelectAllMenusCommand}"
+                                                    Style="{StaticResource GpMiniButton}" />
+                                            <Button Content="{lex:Loc Role.Clear}" Command="{Binding ClearMenusCommand}"
+                                                    Style="{StaticResource GpMiniButton}" Margin="0" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+
+                                <TreeView Grid.Row="1" ItemsSource="{Binding MenuTree}"
+                                          BorderThickness="0"
+                                          Background="Transparent"
+                                          Padding="8"
+                                          ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                    <TreeView.ItemContainerStyle>
+                                        <Style TargetType="TreeViewItem" BasedOn="{StaticResource GpTreeViewItem}" />
+                                    </TreeView.ItemContainerStyle>
+                                </TreeView>
+                            </Grid>
+                        </Border>
+
+                        <!-- 操作权限码 -->
+                        <Border Grid.Column="2" Style="{StaticResource GpSectionPanel}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                                <Border Grid.Row="0" Background="{DynamicResource Gp.Brush.TableHeader}"
+                                        BorderBrush="{DynamicResource Gp.Brush.Border}"
+                                        BorderThickness="0,0,0,1" Padding="12,8">
+                                    <DockPanel LastChildFill="False">
+                                        <TextBlock DockPanel.Dock="Left"
+                                                   Text="{lex:Loc Role.Permission}"
+                                                   Style="{StaticResource GpSectionHeader}" />
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                            <Button Content="{lex:Loc Role.SelectAll}" Command="{Binding SelectAllPermissionsCommand}"
+                                                    Style="{StaticResource GpMiniButton}" />
+                                            <Button Content="{lex:Loc Role.Clear}" Command="{Binding ClearPermissionsCommand}"
+                                                    Style="{StaticResource GpMiniButton}" Margin="0" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+
+                                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="12,8">
+                                    <ItemsControl ItemsSource="{Binding Source={StaticResource GroupedPermissions}}">
+                                        <ItemsControl.GroupStyle>
+                                            <GroupStyle>
+                                                <GroupStyle.HeaderTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                                                   Margin="0,8,0,4"
+                                                                   Foreground="{DynamicResource Gp.Brush.Primary}" />
+                                                    </DataTemplate>
+                                                </GroupStyle.HeaderTemplate>
+                                            </GroupStyle>
+                                        </ItemsControl.GroupStyle>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <CheckBox Style="{StaticResource GpCheckBox}"
+                                                          IsChecked="{Binding IsChecked}" Margin="0,2"
+                                                          ToolTip="{Binding Description}">
+                                                    <TextBlock>
+                                                        <Run Text="{Binding Code}"
+                                                             Foreground="{DynamicResource Gp.Brush.TextRegular}" />
+                                                        <Run Text="  " />
+                                                        <Run Text="{Binding Description}"
+                                                             Foreground="{DynamicResource Gp.Brush.TextSecondary}"
+                                                             FontSize="{DynamicResource AppCaptionFontSize}" />
+                                                    </TextBlock>
+                                                </CheckBox>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <TextBlock Grid.Row="2" Text="{Binding StatusMessage}" Margin="0,12,0,0"
+                   Foreground="{DynamicResource Gp.Brush.TextSecondary}"
+                   TextTrimming="CharacterEllipsis" />
+    </Grid>
+</UserControl>

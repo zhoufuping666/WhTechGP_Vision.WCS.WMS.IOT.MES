@@ -1,0 +1,23 @@
+﻿{
+  "tag": "04-create-roi",
+  "vm": "04-create-roi.vm",
+  "image": "x.png",
+  "modules": [
+    {"name": "采集图像", "status": "NG", "elapsedMs": "0", "type": "Plugin.GrabImage.ViewModels.GrabImageViewModel"},
+    {"name": "创建ROI", "status": "NG", "elapsedMs": "0", "type": "Plugin.CreateROI.ViewModels.CreateROIViewModel"}
+  ],
+  "outputs": {
+    "采集图像": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""},
+      "图像": {"value": "<VM.OpenCv.Config.RImage>", "type": "CvImage", "note": ""}
+    },
+    "创建ROI": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""},
+      "区域": {"value": "<OpenCvDotNet.CvRegion>", "type": "CvRegion", "note": ""}
+    }
+  },
+  "globals": {
+  }
+}

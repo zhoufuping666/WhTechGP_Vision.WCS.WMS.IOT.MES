@@ -1,0 +1,360 @@
+﻿{
+  "tag": "module-smoke",
+  "vm": "06-tube-measure.vm",
+  "image": "x.png",
+  "modules": [
+    {"name": "采集图像", "status": "OK", "elapsedMs": "88", "type": "Plugin.GrabImage.ViewModels.GrabImageViewModel"},
+    {"name": "模板匹配", "status": "NG", "elapsedMs": "14", "type": "Plugin.Matching.ViewModels.MatchingViewModel"},
+    {"name": "坐标补正开始", "status": "OK", "elapsedMs": "1", "type": "Plugin.Coordinate.ViewModels.CoordinateViewModel"},
+    {"name": "外圆测量", "status": "NG", "elapsedMs": "13", "type": "Plugin.MeasureCircle.ViewModels.MeasureCircleViewModel"},
+    {"name": "内圆测量", "status": "NG", "elapsedMs": "0", "type": "Plugin.MeasureCircle.ViewModels.MeasureCircleViewModel"},
+    {"name": "坐标补正结束", "status": "OK", "elapsedMs": "0", "type": "Plugin.Coordinate.ViewModels.CoordinateViewModel"},
+    {"name": "变量设置", "status": "NG", "elapsedMs": "3", "type": "Plugin.VarSet.ViewModels.VarSetViewModel"},
+    {"name": "如果", "status": "NG", "elapsedMs": "1", "type": "Plugin.If.ViewModels.IfViewModel"},
+    {"name": "数据显示", "status": "OK", "elapsedMs": "0", "type": "Plugin.DiplayData.ViewModels.DisplayDataViewModel"},
+    {"name": "否则", "status": "OK", "elapsedMs": "0", "type": "Plugin.If.ViewModels.IfViewModel"},
+    {"name": "数据显示1", "status": "OK", "elapsedMs": "9", "type": "Plugin.DiplayData.ViewModels.DisplayDataViewModel"},
+    {"name": "结束", "status": "OK", "elapsedMs": "0", "type": "Plugin.If.ViewModels.IfViewModel"}
+  ],
+  "outputs": {
+    "采集图像": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""},
+      "图像": {"value": "<VM.OpenCv.Config.RImage>", "type": "CvImage", "note": ""}
+    },
+    "模板匹配": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""},
+      "X": {"value": "0", "type": "double", "note": ""},
+      "Y": {"value": "0", "type": "double", "note": ""},
+      "Deg": {"value": "0", "type": "double", "note": ""},
+      "分数": {"value": "0", "type": "double", "note": ""}
+    },
+    "坐标补正开始": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "1", "type": "int", "note": ""}
+    },
+    "外圆测量": {
+      "测量圆": {"value": "<VM.OpenCv.Model.ROICircle>", "type": "object", "note": ""},
+      "圆心X": {"value": "0", "type": "double", "note": ""},
+      "圆心Y": {"value": "0", "type": "double", "note": ""},
+      "半径": {"value": "0", "type": "double", "note": ""},
+      "直径": {"value": "0", "type": "double", "note": ""},
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "13", "type": "int", "note": ""}
+    },
+    "内圆测量": {
+      "测量圆": {"value": "<VM.OpenCv.Model.ROICircle>", "type": "object", "note": ""},
+      "圆心X": {"value": "0", "type": "double", "note": ""},
+      "圆心Y": {"value": "0", "type": "double", "note": ""},
+      "半径": {"value": "0", "type": "double", "note": ""},
+      "直径": {"value": "0", "type": "double", "note": ""},
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "坐标补正结束": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "变量设置": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""},
+      "siza": {"value": "0.9061248", "type": "double", "note": ""}
+    },
+    "如果": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "1", "type": "int", "note": ""}
+    },
+    "否则": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "数据显示1": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "9", "type": "int", "note": ""}
+    },
+    "结束": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "赋值字符串": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "斑点分析": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""},
+      "区域": {"value": "<OpenCvDotNet.CvRegion>", "type": "CvRegion", "note": ""},
+      "面积": {"value": "0", "type": "double", "note": ""},
+      "X坐标": {"value": "0", "type": "double", "note": ""},
+      "Y坐标": {"value": "0", "type": "double", "note": ""}
+    },
+    "线线构建": {
+      "交点X": {"value": "0", "type": "double", "note": ""},
+      "交点Y": {"value": "0", "type": "double", "note": ""},
+      "角度": {"value": "0", "type": "double", "note": ""},
+      "平行": {"value": "False", "type": "bool", "note": ""},
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "坐标补正": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "创建点集": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "创建ROI": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""},
+      "区域": {"value": "<OpenCvDotNet.CvRegion>", "type": "CvRegion", "note": ""}
+    },
+    "创建文本": {
+      "结果文本": {"value": null, "type": "string", "note": ""},
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "C#脚本": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "7", "type": "int", "note": ""}
+    },
+    "数据检查": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "延时工具": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "10", "type": "int", "note": ""}
+    },
+    "数据显示": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "点线距离": {
+      "距离": {"value": "0", "type": "double", "note": ""},
+      "垂点X": {"value": "0", "type": "double", "note": ""},
+      "垂点Y": {"value": "0", "type": "double", "note": ""},
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "点点距离": {
+      "距离": {"value": "0", "type": "double", "note": ""},
+      "角度": {"value": "0", "type": "double", "note": ""},
+      "中心点X": {"value": "0", "type": "double", "note": ""},
+      "中心点Y": {"value": "0", "type": "double", "note": ""},
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "拟合圆形": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""},
+      "中心X": {"value": "0", "type": "double", "note": ""},
+      "中心Y": {"value": "0", "type": "double", "note": ""},
+      "中心R": {"value": "0", "type": "double", "note": ""}
+    },
+    "拟合直线": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""},
+      "起点X": {"value": "0", "type": "double", "note": ""},
+      "起点Y": {"value": "0", "type": "double", "note": ""},
+      "终点X": {"value": "0", "type": "double", "note": ""},
+      "终点Y": {"value": "0", "type": "double", "note": ""}
+    },
+    "文件夹": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "海康设置输出": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "条件分支": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "图像脚本": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "线线距离": {
+      "距离": {"value": "0", "type": "double", "note": ""},
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "产品抓取": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""},
+      "X": {"value": "0", "type": "double", "note": ""},
+      "Y": {"value": "0", "type": "double", "note": ""},
+      "Deg": {"value": "0", "type": "double", "note": ""},
+      "分数": {"value": "0", "type": "double", "note": ""}
+    },
+    "圆形测量": {
+      "测量圆": {"value": "<VM.OpenCv.Model.ROICircle>", "type": "object", "note": ""},
+      "圆心X": {"value": "0", "type": "double", "note": ""},
+      "圆心Y": {"value": "0", "type": "double", "note": ""},
+      "半径": {"value": "0", "type": "double", "note": ""},
+      "直径": {"value": "0", "type": "double", "note": ""},
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "直线工具": {
+      "测量直线": {"value": "<VM.OpenCv.Model.ROILine>", "type": "object", "note": ""},
+      "中心X": {"value": "0", "type": "double", "note": ""},
+      "中心Y": {"value": "0", "type": "double", "note": ""},
+      "角度": {"value": "0", "type": "double", "note": ""},
+      "起点X": {"value": "0", "type": "double", "note": ""},
+      "起点Y": {"value": "0", "type": "double", "note": ""},
+      "终点X": {"value": "0", "type": "double", "note": ""},
+      "终点Y": {"value": "0", "type": "double", "note": ""},
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "矩形工具": {
+      "测量矩形": {"value": "<VM.OpenCv.Model.ROIRectangle2>", "type": "object", "note": ""},
+      "中心X": {"value": "0", "type": "double", "note": ""},
+      "中心Y": {"value": "0", "type": "double", "note": ""},
+      "长边l1": {"value": "10", "type": "double", "note": ""},
+      "短边l2": {"value": "10", "type": "double", "note": ""},
+      "角度(Phi)": {"value": "0", "type": "double", "note": ""},
+      "角度(Deg)": {"value": "0", "type": "double", "note": ""},
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "点位运动": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "九点标定": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""},
+      "MHomMat2DTransl": {"value": "<OpenCvDotNet.CvTuple>", "type": "Htuple", "note": ""},
+      "mRotateCenterX": {"value": "0", "type": "double", "note": ""},
+      "mRotateCenterY": {"value": "0", "type": "double", "note": ""}
+    },
+    "预先处理": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""},
+      "预处理图像": {"value": null, "type": "CvImage", "note": ""}
+    },
+    "PLC通讯": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "PLC读取": {
+      "读取double值": {"value": "0", "type": "double", "note": ""},
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "PLC写入": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "二维码": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""},
+      "二维码信息": {"value": null, "type": "string", "note": ""}
+    },
+    "数据入队": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "数据出队": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "接收文本": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""},
+      "接收文本": {"value": "", "type": "string", "note": ""}
+    },
+    "旋转新点": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""},
+      "新点X": {"value": "0", "type": "double", "note": ""},
+      "新点Y": {"value": "0", "type": "double", "note": ""}
+    },
+    "执行流程": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "发送文本": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "图像显示": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""},
+      "图像": {"value": "<VM.OpenCv.Config.RImage>", "type": "CvImage", "note": ""}
+    },
+    "显示点": {
+      "X": {"value": "0", "type": "double", "note": ""},
+      "Y": {"value": "0", "type": "double", "note": ""},
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "单轴移动": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "分割文本": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "触发激光": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""},
+      "错误码": {"value": "0", "type": "int", "note": ""}
+    },
+    "停止循环": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "字符格式化": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""},
+      "格式化字符串": {"value": "", "type": "string", "note": ""}
+    },
+    "系统时间": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""},
+      "年": {"value": "2026", "type": "int", "note": ""},
+      "月": {"value": "11", "type": "int", "note": ""},
+      "日": {"value": "25", "type": "int", "note": ""},
+      "时": {"value": "19", "type": "int", "note": ""},
+      "分": {"value": "43", "type": "int", "note": ""},
+      "秒": {"value": "41", "type": "int", "note": ""},
+      "毫秒": {"value": "289", "type": "int", "note": ""},
+      "文本": {"value": "", "type": "string", "note": ""}
+    },
+    "表格": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "时间片段": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "片段时间": {"value": "0", "type": "double", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "变量定义": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "循环工具": {
+      "索引": {"value": "-1", "type": "int", "note": ""},
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "写入文本": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    }
+  },
+  "globals": {
+    "bool0": {"value": "False", "type": "bool"},
+    "siza": {"value": "0.9099006000000005", "type": "double"},
+    "double1": {"value": "0.042", "type": "double"},
+    "UpLimit": {"value": "1", "type": "double"}
+  }
+}

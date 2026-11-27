@@ -1,0 +1,301 @@
+{
+  "SchemaVersion": 1,
+  "GeneratedAt": "2026-11-23T13:58:45+08:00",
+  "Generator": "tools/WhTechGP.Tools.VisionAtlas gen",
+  "Images": [
+    {
+      "File": "calibration/calib-9pt.png",
+      "Kind": "calibration",
+      "Width": 2000,
+      "Height": 2000,
+      "Channels": 1,
+      "Purpose": "9 点标定板：3×3 实心圆，用于像素↔机械坐标映射",
+      "UsedBy": [
+        "Plugin.NPointCal",
+        "Plugin.Coordinate",
+        "Plugin.CalculateOffset",
+        "Plugin.RotateNewPoint"
+      ],
+      "Facts": {
+        "pointCount": "9",
+        "radius": "60",
+        "spacing": "700",
+        "centersRow": "300,300,300,1000,1000,1000,1700,1700,1700",
+        "centersCol": "300,1000,1700,300,1000,1700,300,1000,1700",
+        "scaleMmPerPx": "0.1"
+      }
+    },
+    {
+      "File": "calibration/calib-chess.png",
+      "Kind": "calibration",
+      "Width": 800,
+      "Height": 800,
+      "Channels": 1,
+      "Purpose": "8×8 棋盘格（100px 格），人工核对标定算法用",
+      "UsedBy": [
+        "Plugin.NPointCal"
+      ],
+      "Facts": {}
+    },
+    {
+      "File": "code/qr-1.png",
+      "Kind": "code",
+      "Width": 640,
+      "Height": 640,
+      "Channels": 1,
+      "Purpose": "QR 码（版本自适应，内容 WHTECH-GP-0001）",
+      "UsedBy": [
+        "Plugin.QRCode"
+      ],
+      "Facts": {
+        "codeType": "QR_CODE",
+        "text": "WHTECH-GP-0001"
+      }
+    },
+    {
+      "File": "code/dm-1.png",
+      "Kind": "code",
+      "Width": 460,
+      "Height": 460,
+      "Channels": 1,
+      "Purpose": "DataMatrix 码（内容 DM-0001）",
+      "UsedBy": [
+        "Plugin.QRCode"
+      ],
+      "Facts": {
+        "codeType": "DATA_MATRIX",
+        "text": "DM-0001"
+      }
+    },
+    {
+      "File": "code/barcode128-1.png",
+      "Kind": "code",
+      "Width": 840,
+      "Height": 300,
+      "Channels": 1,
+      "Purpose": "Code128 一维码（内容 ABC123456）",
+      "UsedBy": [
+        "Plugin.QRCode"
+      ],
+      "Facts": {
+        "codeType": "CODE_128",
+        "text": "ABC123456"
+      }
+    },
+    {
+      "File": "standard-part/circle-d120.png",
+      "Kind": "standard-part",
+      "Width": 1024,
+      "Height": 1024,
+      "Channels": 1,
+      "Purpose": "标准圆件：直径 120px，中心 (512,512)，用于圆测量/圆拟合",
+      "UsedBy": [
+        "Plugin.MeasureCircle",
+        "Plugin.FitCircle"
+      ],
+      "Facts": {
+        "centerRow": "512",
+        "centerCol": "512",
+        "radius": "60",
+        "diameter": "120"
+      }
+    },
+    {
+      "File": "standard-part/rect-300x200-rot15.png",
+      "Kind": "standard-part",
+      "Width": 1024,
+      "Height": 1024,
+      "Channels": 1,
+      "Purpose": "标准矩形件：300×200，绕中心旋转 15°，用于矩形测量/直线拟合",
+      "UsedBy": [
+        "Plugin.MeasureRect",
+        "Plugin.MeasureLine",
+        "Plugin.FitLine"
+      ],
+      "Facts": {
+        "centerRow": "512",
+        "centerCol": "512",
+        "length1": "300",
+        "length2": "200",
+        "angleDeg": "15"
+      }
+    },
+    {
+      "File": "standard-part/blob-dots.png",
+      "Kind": "standard-part",
+      "Width": 1024,
+      "Height": 1024,
+      "Channels": 1,
+      "Purpose": "斑点图：3 个实心圆（r=40/25/8），用于连通域计数与按面积筛选",
+      "UsedBy": [
+        "Plugin.Blob",
+        "Plugin.CreateROI",
+        "Plugin.CreatePoints"
+      ],
+      "Facts": {
+        "blobCount": "3",
+        "areaR40": "5026.5482",
+        "areaR25": "1963.4954",
+        "areaR8": "201.0619"
+      }
+    },
+    {
+      "File": "matching/match-template.png",
+      "Kind": "matching",
+      "Width": 240,
+      "Height": 240,
+      "Channels": 1,
+      "Purpose": "匹配模板：开口圆环（30°~330°）+ 长横线 + 短竖线 + 偏心小圆的非对称图形，用于创建 NCC/形状模型",
+      "UsedBy": [
+        "Plugin.Matching",
+        "Plugin.Matching1"
+      ],
+      "Facts": {
+        "templateSize": "240",
+        "asymmetricReason": "环+正十字在 90° 旋转下近似自同构，NCC 会给出同样高的分数，测不出角度正确性"
+      }
+    },
+    {
+      "File": "matching/match-scene.png",
+      "Kind": "matching",
+      "Width": 1024,
+      "Height": 1024,
+      "Channels": 1,
+      "Purpose": "匹配场景：模板位于 (489,549)，内容按 OpenCV +10° 旋转（框架答案角见 frameworkAngleDeg）",
+      "UsedBy": [
+        "Plugin.Matching",
+        "Plugin.Matching1"
+      ],
+      "Facts": {
+        "targetRow": "489",
+        "targetCol": "549",
+        "targetAngleDeg": "10",
+        "frameworkAngleDeg": "-10",
+        "angleConvention": "frameworkAngleDeg = -内容旋转角；匹配类算子回报该值供 hommat 直接使用"
+      }
+    },
+    {
+      "File": "defect/defect-ok.png",
+      "Kind": "defect",
+      "Width": 1024,
+      "Height": 1024,
+      "Channels": 1,
+      "Purpose": "合格样图：白板无暗点（Blob/阈值判定应为 0 个缺陷）",
+      "UsedBy": [
+        "Plugin.Blob",
+        "Plugin.PerProcessing"
+      ],
+      "Facts": {
+        "plateX": "112",
+        "plateY": "212",
+        "plateW": "800",
+        "plateH": "600",
+        "defectCount": "0"
+      }
+    },
+    {
+      "File": "defect/defect-ng.png",
+      "Kind": "defect",
+      "Width": 1024,
+      "Height": 1024,
+      "Channels": 1,
+      "Purpose": "缺陷样图：白板上一个 ⌀20 暗点（判定应为 1 个缺陷）",
+      "UsedBy": [
+        "Plugin.Blob",
+        "Plugin.PerProcessing"
+      ],
+      "Facts": {
+        "plateX": "112",
+        "plateY": "212",
+        "plateW": "800",
+        "plateH": "600",
+        "defectCount": "1",
+        "defectArea": "314.1593"
+      }
+    },
+    {
+      "File": "preprocess/gray-gradient.png",
+      "Kind": "preprocess",
+      "Width": 512,
+      "Height": 512,
+      "Channels": 1,
+      "Purpose": "水平灰度渐变 0→255，用于阈值/自动阈值验证",
+      "UsedBy": [
+        "Plugin.PerProcessing",
+        "Plugin.Blob"
+      ],
+      "Facts": {
+        "minGray": "0",
+        "maxGray": "255",
+        "midGray": "128"
+      }
+    },
+    {
+      "File": "preprocess/rgb-bars.png",
+      "Kind": "preprocess",
+      "Width": 640,
+      "Height": 360,
+      "Channels": 3,
+      "Purpose": "三通道色条（R/G/B/白/黑/灰），用于通道分解与颜色筛选",
+      "UsedBy": [
+        "Plugin.PerProcessing",
+        "Plugin.Blob"
+      ],
+      "Facts": {
+        "barWidth": "105",
+        "redBarX": "0",
+        "greenBarX": "107",
+        "blueBarX": "214"
+      }
+    },
+    {
+      "File": "preprocess/salt-pepper.png",
+      "Kind": "preprocess",
+      "Width": 512,
+      "Height": 512,
+      "Channels": 1,
+      "Purpose": "椒盐噪声图（底灰 128，固定种子），用于滤波验证",
+      "UsedBy": [
+        "Plugin.PerProcessing"
+      ],
+      "Facts": {
+        "baseGray": "128",
+        "noiseCount": "2600"
+      }
+    },
+    {
+      "File": "preprocess/thin-lines.png",
+      "Kind": "preprocess",
+      "Width": 512,
+      "Height": 512,
+      "Channels": 1,
+      "Purpose": "1px 细线网格，用于腐蚀/膨胀与形态学验证",
+      "UsedBy": [
+        "Plugin.PerProcessing"
+      ],
+      "Facts": {
+        "lineSpacing": "32"
+      }
+    },
+    {
+      "File": "general/general-1024x768.png",
+      "Kind": "general",
+      "Width": 1024,
+      "Height": 768,
+      "Channels": 3,
+      "Purpose": "通用彩色图（渐变+圆+矩形+线），用于取图/存图/显示/脚本类模块",
+      "UsedBy": [
+        "Plugin.GrabImage",
+        "Plugin.SaveImage",
+        "Plugin.ShowImage",
+        "Plugin.ImageScript",
+        "Plugin.DiplayData"
+      ],
+      "Facts": {
+        "width": "1024",
+        "height": "768",
+        "channels": "3"
+      }
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+﻿{
+  "tag": "06-tube-measure",
+  "vm": "06-tube-measure.vm",
+  "image": "x.png",
+  "modules": [
+    {"name": "采集图像", "status": "OK", "elapsedMs": "85", "type": "Plugin.GrabImage.ViewModels.GrabImageViewModel"},
+    {"name": "模板匹配", "status": "NG", "elapsedMs": "14", "type": "Plugin.Matching.ViewModels.MatchingViewModel"},
+    {"name": "坐标补正开始", "status": "OK", "elapsedMs": "1", "type": "Plugin.Coordinate.ViewModels.CoordinateViewModel"},
+    {"name": "外圆测量", "status": "NG", "elapsedMs": "12", "type": "Plugin.MeasureCircle.ViewModels.MeasureCircleViewModel"},
+    {"name": "内圆测量", "status": "NG", "elapsedMs": "1", "type": "Plugin.MeasureCircle.ViewModels.MeasureCircleViewModel"},
+    {"name": "坐标补正结束", "status": "OK", "elapsedMs": "0", "type": "Plugin.Coordinate.ViewModels.CoordinateViewModel"},
+    {"name": "变量设置", "status": "NG", "elapsedMs": "3", "type": "Plugin.VarSet.ViewModels.VarSetViewModel"},
+    {"name": "如果", "status": "NG", "elapsedMs": "1", "type": "Plugin.If.ViewModels.IfViewModel"},
+    {"name": "数据显示", "status": "OK", "elapsedMs": "0", "type": "Plugin.DiplayData.ViewModels.DisplayDataViewModel"},
+    {"name": "否则", "status": "OK", "elapsedMs": "0", "type": "Plugin.If.ViewModels.IfViewModel"},
+    {"name": "数据显示1", "status": "OK", "elapsedMs": "9", "type": "Plugin.DiplayData.ViewModels.DisplayDataViewModel"},
+    {"name": "结束", "status": "OK", "elapsedMs": "0", "type": "Plugin.If.ViewModels.IfViewModel"}
+  ],
+  "outputs": {
+    "采集图像": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "85", "type": "int", "note": ""},
+      "图像": {"value": "<VM.OpenCv.Config.RImage>", "type": "CvImage", "note": ""}
+    },
+    "模板匹配": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "14", "type": "int", "note": ""},
+      "X": {"value": "0", "type": "double", "note": ""},
+      "Y": {"value": "0", "type": "double", "note": ""},
+      "Deg": {"value": "0", "type": "double", "note": ""},
+      "分数": {"value": "0", "type": "double", "note": ""}
+    },
+    "坐标补正开始": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "1", "type": "int", "note": ""}
+    },
+    "外圆测量": {
+      "测量圆": {"value": "<VM.OpenCv.Model.ROICircle>", "type": "object", "note": ""},
+      "圆心X": {"value": "0", "type": "double", "note": ""},
+      "圆心Y": {"value": "0", "type": "double", "note": ""},
+      "半径": {"value": "0", "type": "double", "note": ""},
+      "直径": {"value": "0", "type": "double", "note": ""},
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "12", "type": "int", "note": ""}
+    },
+    "内圆测量": {
+      "测量圆": {"value": "<VM.OpenCv.Model.ROICircle>", "type": "object", "note": ""},
+      "圆心X": {"value": "0", "type": "double", "note": ""},
+      "圆心Y": {"value": "0", "type": "double", "note": ""},
+      "半径": {"value": "0", "type": "double", "note": ""},
+      "直径": {"value": "0", "type": "double", "note": ""},
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "1", "type": "int", "note": ""}
+    },
+    "坐标补正结束": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "变量设置": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "3", "type": "int", "note": ""},
+      "siza": {"value": "0.9061248", "type": "double", "note": ""}
+    },
+    "如果": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "1", "type": "int", "note": ""}
+    },
+    "否则": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "数据显示1": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "9", "type": "int", "note": ""}
+    },
+    "结束": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    }
+  },
+  "globals": {
+    "bool0": {"value": "False", "type": "bool"},
+    "siza": {"value": "0.9099006000000005", "type": "double"},
+    "double1": {"value": "0.042", "type": "double"},
+    "UpLimit": {"value": "1", "type": "double"}
+  }
+}

@@ -1,0 +1,69 @@
+﻿{
+  "tag": "07-loop",
+  "vm": "07-loop.vm",
+  "image": "x.png",
+  "modules": [
+    {"name": "延时工具", "status": "OK", "elapsedMs": "10", "type": "Plugin.Delay.ViewModels.DelayViewModel"},
+    {"name": "延时工具1", "status": "OK", "elapsedMs": "10", "type": "Plugin.Delay.ViewModels.DelayViewModel"},
+    {"name": "延时工具2", "status": "OK", "elapsedMs": "10", "type": "Plugin.Delay.ViewModels.DelayViewModel"},
+    {"name": "如果", "status": "OK", "elapsedMs": "0", "type": "Plugin.If.ViewModels.IfViewModel"},
+    {"name": "如果1", "status": "NG", "elapsedMs": "0", "type": "Plugin.If.ViewModels.IfViewModel"},
+    {"name": "延时工具3", "status": "OK", "elapsedMs": "0", "type": "Plugin.Delay.ViewModels.DelayViewModel"},
+    {"name": "结束1", "status": "OK", "elapsedMs": "0", "type": "Plugin.If.ViewModels.IfViewModel"},
+    {"name": "延时工具4", "status": "OK", "elapsedMs": "10", "type": "Plugin.Delay.ViewModels.DelayViewModel"},
+    {"name": "结束", "status": "OK", "elapsedMs": "0", "type": "Plugin.If.ViewModels.IfViewModel"},
+    {"name": "循环开始", "status": "OK", "elapsedMs": "0", "type": "Plugin.While.ViewModels.WhileModel"},
+    {"name": "停止循环", "status": "OK", "elapsedMs": "0", "type": "Plugin.StopWhile.ViewModels.StopWhileModel"},
+    {"name": "延时工具5", "status": "OK", "elapsedMs": "0", "type": "Plugin.Delay.ViewModels.DelayViewModel"},
+    {"name": "采集图像", "status": "OK", "elapsedMs": "0", "type": "Plugin.GrabImage.ViewModels.GrabImageViewModel"},
+    {"name": "延时工具6", "status": "OK", "elapsedMs": "0", "type": "Plugin.Delay.ViewModels.DelayViewModel"},
+    {"name": "循环结束", "status": "OK", "elapsedMs": "0", "type": "Plugin.While.ViewModels.WhileModel"}
+  ],
+  "outputs": {
+    "延时工具": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "10", "type": "int", "note": ""}
+    },
+    "延时工具1": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "10", "type": "int", "note": ""}
+    },
+    "延时工具2": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "10", "type": "int", "note": ""}
+    },
+    "如果": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "如果1": {
+      "状态": {"value": "False", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "结束1": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "延时工具4": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "10", "type": "int", "note": ""}
+    },
+    "结束": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "循环开始": {
+      "索引": {"value": "0", "type": "int", "note": ""},
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    },
+    "停止循环": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "0", "type": "int", "note": ""}
+    }
+  },
+  "globals": {
+    "bool0": {"value": "TRUE", "type": "bool"},
+    "bool1": {"value": "False", "type": "bool"}
+  }
+}

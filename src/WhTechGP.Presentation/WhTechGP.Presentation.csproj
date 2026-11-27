@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>WhTechGP.Presentation</RootNamespace>
+    <AssemblyName>WhTechGP.Presentation</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <StartupObject>WhTechGP.Presentation.App</StartupObject>
+    <!-- 视觉子系统沿用 BinaryFormatter 读取历史 .vm 方案（DelegateSerializationHolder）。
+         .NET 8 默认禁用，必须在最终 exe 上开启才会写入 runtimeconfig.json；
+         VisionHost 类库上单独设无效。 -->
+    <EnableUnsafeBinaryFormatterSerialization>true</EnableUnsafeBinaryFormatterSerialization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MaterialDesignThemes" Version="5.3.2" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="WPFLocalizeExtension" Version="3.10.0" />
+    <!-- 顶层统一到 8.0.0：视觉域插件（VM.Start）按 8.0 编译引用这两个包，
+         宿主依赖链（MySql.Data 等）带来的是 7.0/6.0 —— 版本分叉会让插件侧绑定失败 -->
+    <PackageReference Include="System.Management" Version="8.0.0" />
+    <PackageReference Include="System.IO.Ports" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.12" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WhTechGP.Domain\WhTechGP.Domain.csproj" />
+    <ProjectReference Include="..\WhTechGP.Infrastructure\WhTechGP.Infrastructure.csproj" />
+    <ProjectReference Include="..\WhTechGP.Application\WhTechGP.Application.csproj" />
+    <ProjectReference Include="..\WhTechGP.Docking\WhTechGP.Docking.csproj" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="appsettings.example.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="app.manifest" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

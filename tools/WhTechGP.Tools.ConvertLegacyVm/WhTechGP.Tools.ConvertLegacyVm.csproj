@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableUnsafeBinaryFormatterSerialization>true</EnableUnsafeBinaryFormatterSerialization>
+    <AssemblyName>WhTechGP.Tools.ConvertLegacyVm</AssemblyName>
+    <RootNamespace>WhTechGP.Tools.ConvertLegacyVm</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- 复用系统内置的 LegacyAssemblyBinder：VM.Halcon→VM.OpenCv、halcondotnet→OpenCvDotNet、H*→Cv* -->
+    <Reference Include="VM.OpenCv">
+      <HintPath>../../src/WhTechGP.Vision/WhTechGP.VM.OpenCv/bin/Debug/net8.0-windows/VM.OpenCv.dll</HintPath>
+    </Reference>
+    <Reference Include="VM.Start">
+      <HintPath>../../src/WhTechGP.Vision/WhTechGP.VisionHost/bin/Debug/net8.0-windows/VM.Start.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

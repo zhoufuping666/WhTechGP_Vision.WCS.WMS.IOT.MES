@@ -1,0 +1,926 @@
+<Window x:Class="WhTechGP.Presentation.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:lex="http://wpflocalizeextension.codeplex.com"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:docking="clr-namespace:WhTechGP.Docking.Views;assembly=WhTechGP.Docking"
+        xmlns:models="clr-namespace:WhTechGP.Application.Models;assembly=WhTechGP.Application"
+        xmlns:vm="clr-namespace:WhTechGP.Docking.ViewModels;assembly=WhTechGP.Docking"
+        Title="{Binding WindowTitle}"
+        Width="1400" Height="880"
+        MinWidth="1024" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="{DynamicResource GpFontFamily}"
+        TextElement.FontSize="{DynamicResource AppBaseFontSize}"
+        TextElement.Foreground="{DynamicResource Gp.Brush.TextRegular}"
+        Background="{DynamicResource Gp.Brush.Page}">
+
+    <!-- ==========================================================================================
+         主框架（对齐《全业务管理平台 UI 设计文档》1.1「布局：顶部栏 + 左侧多级侧边栏菜单
+         + 顶部标签页 TagsView + 主内容区」）：
+           深色蓝渐变顶栏（Logo + 一级模块横向菜单 + 菜单搜索 + 插件/监控/消息/全屏/设置/用户）
+           + 同色左侧多级侧边栏 + 浅蓝 TagsView + 主内容区（#F6F7F9）
+         顶栏与侧栏的颜色由 Gp.Brush.Nav 一套令牌驱动，换肤 / 深色模式自动跟随。
+         侧栏的展开/折叠两套渲染刻意保留：
+           折叠态是 68px 图标条，用 ListBox 扁平渲染——TreeView 的层级缩进 + 展开箭头
+           会把图标挤出 68px 可视区（自检里有真实渲染坐标断言，不允许退化）。
+         ========================================================================================== -->
+
+    <Window.Resources>
+        <!-- ===== 侧栏（展开态）菜单项：图标 + 文字 ===== -->
+        <HierarchicalDataTemplate x:Key="MenuItemTemplate"
+                                  DataType="{x:Type models:NavigationItem}"
+                                  ItemsSource="{Binding Children}">
+            <StackPanel Orientation="Horizontal" ToolTip="{Binding DisplayName}">
+                <materialDesign:PackIcon Kind="{Binding Icon, Converter={StaticResource StringToPackIconKindConverter}}"
+                                         Width="17" Height="17" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding DisplayName}" Margin="9,0,0,0" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </HierarchicalDataTemplate>
+
+        <DataTemplate x:Key="ViewMenuItemTemplate" DataType="{x:Type vm:PaneViewModel}">
+            <TextBlock Text="{Binding Title}" />
+        </DataTemplate>
+
+        <!-- ===== 折叠态（68px 图标条）行模板：深色导航面 ===== -->
+        <DataTemplate x:Key="CollapsedSeparatorTemplate" DataType="{x:Type models:NavigationItem}">
+            <Border Height="1" Margin="10,6" Background="{DynamicResource Gp.Brush.NavLine}" />
+        </DataTemplate>
+
+        <DataTemplate x:Key="CollapsedItemTemplate" DataType="{x:Type models:NavigationItem}">
+            <Grid ToolTip="{Binding DisplayName}" Height="40" Background="Transparent" Margin="0">
+                <materialDesign:PackIcon Kind="{Binding Icon, Converter={StaticResource StringToPackIconKindConverter}}"
+                                         Width="20" Height="20"
+                                         HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <materialDesign:PackIcon.Style>
+                        <Style TargetType="materialDesign:PackIcon">
+                            <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.NavTextMuted}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                    <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.NavText}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </materialDesign:PackIcon.Style>
+                </materialDesign:PackIcon>
+
+                <Border Width="3" Height="18" CornerRadius="2"
+                        HorizontalAlignment="Left" VerticalAlignment="Center"
+                        Background="{DynamicResource Gp.Brush.NavText}">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                </Border>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="CollapsedRowTemplate" DataType="{x:Type models:NavigationItem}">
+            <ContentControl Content="{Binding}">
+                <ContentControl.Style>
+                    <Style TargetType="ContentControl">
+                        <Setter Property="ContentTemplate" Value="{StaticResource CollapsedItemTemplate}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsGroup}" Value="True">
+                                <Setter Property="ContentTemplate" Value="{StaticResource CollapsedSeparatorTemplate}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ContentControl.Style>
+            </ContentControl>
+        </DataTemplate>
+
+        <!-- ===== 顶栏一级模块项 ===== -->
+        <DataTemplate x:Key="ModuleItemTemplate" DataType="{x:Type models:NavigationItem}">
+            <StackPanel Orientation="Horizontal" ToolTip="{Binding DisplayName}">
+                <materialDesign:PackIcon Kind="{Binding Icon, Converter={StaticResource StringToPackIconKindConverter}}"
+                                         Width="16" Height="16" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding DisplayName}" Margin="7,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- ===== TagsView 标签页 ===== -->
+        <DataTemplate x:Key="TagItemTemplate" DataType="{x:Type vm:PaneViewModel}">
+            <StackPanel Orientation="Horizontal" ToolTip="{Binding TitleToolTip}">
+                <materialDesign:PackIcon Kind="{Binding IconKind, Converter={StaticResource StringToPackIconKindConverter}}"
+                                         Width="13" Height="13" VerticalAlignment="Center"
+                                         Visibility="{Binding IconKind, Converter={StaticResource NullToVisibilityConverter}}" />
+                <TextBlock Text="{Binding Title}" Margin="5,0,0,0" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" MaxWidth="150" />
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- ===== 命令面板候选行 ===== -->
+        <DataTemplate x:Key="CommandItemTemplate" DataType="{x:Type models:NavigationItem}">
+            <StackPanel Orientation="Horizontal" Margin="8,6">
+                <materialDesign:PackIcon Kind="{Binding Icon, Converter={StaticResource StringToPackIconKindConverter}}"
+                                         Width="18" Height="18" VerticalAlignment="Center"
+                                         Foreground="{DynamicResource Gp.Brush.Primary}" />
+                <TextBlock Text="{Binding DisplayName}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Path}" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="{DynamicResource AppCaptionFontSize}"
+                           Foreground="{DynamicResource Gp.Brush.TextSecondary}" />
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <!-- 顶部栏 -->
+            <RowDefinition Height="46" />
+            <!-- 侧栏 + 标签页 + 内容区 -->
+            <RowDefinition Height="*" />
+            <!-- 状态栏 -->
+            <RowDefinition Height="26" />
+        </Grid.RowDefinitions>
+
+        <!-- ============================== 顶部栏 ============================== -->
+        <!-- 深色蓝渐变导航：与左侧导轨共用 Gp.Brush.Nav（见 GpTheme.xaml 的令牌说明）。
+             x:Name 供自检断言「一键换肤确实换到了顶栏与侧栏」——两者必须同色。 -->
+        <Border Grid.Row="0" x:Name="TopBarBorder" Background="{DynamicResource Gp.Brush.Nav}">
+            <DockPanel LastChildFill="True">
+
+                <!-- 右侧操作组 -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
+                            Margin="8,0,10,0">
+
+                    <!-- ===== 顶栏搜索框 / 插件管理 / 系统监控：按要求整体隐藏（注释保留，未删除） =====
+                         三者一起从顶栏撤下，顶栏只留「消息 / 全屏 / 设置 / 主题 / 语言 / 退出」。
+                         功能并未失效，入口都还在：
+                           · 菜单搜索 → Ctrl+K 命令面板（可搜全部页面，含插件管理、系统监控），
+                             ViewModel.MenuSearchText 的过滤链路与自检断言原样保留；
+                           · 插件管理 / 系统监控 → 命令面板内同样可直达，系统监控另有「消息」角标入口。
+                         需要恢复时，取消下面这段注释即可。
+                    -->
+                    <!--
+                    <Grid Width="176" Margin="0,0,10,0">
+                        <TextBox Style="{StaticResource GpNavTextBox}"
+                                 Text="{Binding MenuSearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 Tag="{lex:Loc SearchMenu}"
+                                 Padding="28,0,8,0"
+                                 PreviewKeyDown="OnTopSearchKeyDown" />
+                        <materialDesign:PackIcon Kind="Magnify" Width="15" Height="15"
+                                                 HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                 Margin="9,0,0,0" IsHitTestVisible="False"
+                                                 Foreground="{DynamicResource Gp.Brush.NavPlaceholder}" />
+                    </Grid>
+
+                    <Button Style="{StaticResource GpTopBarIconButton}"
+                            Command="{Binding OpenPluginManagerCommand}"
+                            ToolTip="{lex:Loc Menu.Plugins}">
+                        <materialDesign:PackIcon Kind="PuzzleOutline" Width="18" Height="18" />
+                    </Button>
+
+                    <Button Style="{StaticResource GpTopBarIconButton}"
+                            Command="{Binding OpenSystemMonitorCommand}"
+                            ToolTip="{lex:Loc Menu.Monitor}">
+                        <materialDesign:PackIcon Kind="MonitorDashboard" Width="18" Height="18" />
+                    </Button>
+                    -->
+
+                    <!-- 消息：告警角标 -->
+                    <Button Style="{StaticResource GpTopBarIconButton}" ToolTip="{lex:Loc Main.Notification}"
+                            Click="OnNotificationClick">
+                        <materialDesign:Badged Badge="{Binding ActiveAlarmCount}"
+                                               BadgeBackground="{DynamicResource Gp.Brush.Danger}">
+                            <materialDesign:PackIcon Kind="BellOutline" Width="18" Height="18" />
+                        </materialDesign:Badged>
+                    </Button>
+
+                    <!-- 全屏 -->
+                    <Button Style="{StaticResource GpTopBarIconButton}" Click="OnFullScreenClick"
+                            ToolTip="{lex:Loc Main.FullScreen}">
+                        <materialDesign:PackIcon Kind="Fullscreen" Width="18" Height="18" />
+                    </Button>
+
+                    <!-- 偏好设置（字号 / 深色模式等） -->
+                    <Button x:Name="SettingsButton" Style="{StaticResource GpTopBarIconButton}"
+                            Click="OnSettingsToggle" ToolTip="{lex:Loc Main.Settings}">
+                        <materialDesign:PackIcon Kind="CogOutline" Width="18" Height="18" />
+                    </Button>
+
+                    <!-- ===== 主题 / 语言：顶栏入口已按要求整体注释 =====
+                         偏好设置（⚙️）浮层里本来就有「主题」「语言」两个下拉，而且更完整
+                         （另有深色模式开关、字号增减 / 还原），所以顶栏这一对
+                         「图标 + 当前值下拉」全部撤下，避免同一功能两处入口。
+                         功能没有丢：换肤 / 换语言改由偏好设置浮层承载。
+                         自检断言同步改到偏好设置浮层内的 SettingsThemeCombo / SettingsLanguageCombo
+                         （见 App.xaml.cs 的 CheckThemeLanguageEntries），并额外反向断言
+                         「顶栏里不再出现这两个入口」——恢复本段时记得把断言也改回去。
+                         恢复方法：取消下面这段注释即可。
+                    -->
+                    <!--
+                    <materialDesign:PackIcon x:Name="ThemeIcon" Kind="ThemeLightDark"
+                                             Width="17" Height="17" VerticalAlignment="Center"
+                                             Margin="10,0,6,0"
+                                             Foreground="{DynamicResource Gp.Brush.NavTextMuted}"
+                                             ToolTip="{lex:Loc Theme}" />
+                    <ComboBox x:Name="ThemeCombo" Width="236"
+                              Style="{StaticResource GpNavComboBox}"
+                              ItemsSource="{Binding Themes}"
+                              SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
+                              ToolTip="{lex:Loc Main.ThemeQuickSwitch}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <materialDesign:PackIcon x:Name="LanguageIcon" Kind="Translate"
+                                             Width="17" Height="17" VerticalAlignment="Center"
+                                             Margin="10,0,6,0"
+                                             Foreground="{DynamicResource Gp.Brush.NavTextMuted}"
+                                             ToolTip="{lex:Loc Language}" />
+                    <ComboBox x:Name="LanguageCombo" Width="208"
+                              Style="{StaticResource GpNavComboBox}"
+                              ItemsSource="{Binding Languages}"
+                              SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
+                              ToolTip="{lex:Loc Main.LanguageQuickSwitch}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding ListDisplay}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    -->
+
+                    <Border Style="{StaticResource GpVerticalSeparator}" />
+
+                    <!-- ===== 退出：原「系统管理员 ▾」用户菜单按要求改造 =====
+                         ① 首字头像（「系」）→ 退出图标（Logout）；
+                         ② 文字「系统管理员」→ 「退出」（取 Logout 资源键，随语言变化）；
+                         ③ 下拉箭头去掉——子菜单已全部注释，留着箭头会误导「还有下一级」；
+                         ④ 点击行为：不再弹浮层，直接退出登录（LogoutCommand）。
+                         原用户浮层（用户名 / 角色 + 插件管理 / 系统监控 / 退出）见文件末尾注释。 -->
+                    <Button x:Name="UserButton" Command="{Binding LogoutCommand}" Cursor="Hand"
+                            Foreground="{DynamicResource Gp.Brush.NavText}"
+                            ToolTip="{lex:Loc Logout}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="6,3">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="Logout" Width="17" Height="17"
+                                                                 VerticalAlignment="Center"
+                                                                 Foreground="{TemplateBinding Foreground}" />
+                                        <ContentPresenter Margin="7,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Gp.Brush.NavHover}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <TextBlock Text="{lex:Loc Logout}" FontSize="{DynamicResource AppBodyFontSize}" />
+                    </Button>
+                </StackPanel>
+
+                <!-- 左侧：Logo + 品牌 + 一级模块。
+                     这一层必须是「宽度受限」的容器：早先用横向 StackPanel 包着，
+                     它给子元素无限宽度 → 模块列表按全部模块撑到最宽，
+                     右侧「⋯」按钮被顶出可视区，排在后面的模块也一起无从点起。 -->
+                <DockPanel LastChildFill="True">
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="14,0,6,0" VerticalAlignment="Center">
+                        <!-- 品牌方块：图标 / 渐变色 / 产品名全部来自 IBrandingService 配置，
+                             与登录页同源。换品牌只需改 appsettings.json 的 Branding 节。 -->
+                        <Border Width="28" Height="28" CornerRadius="6" Background="{Binding LogoBrush}">
+                            <materialDesign:PackIcon Kind="{Binding LogoIconKind, Converter={StaticResource StringToPackIconKindConverter}}"
+                                                     Width="17" Height="17"
+                                                     HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                     Foreground="White" />
+                        </Border>
+                        <TextBlock Text="{Binding BrandName}" FontSize="{DynamicResource AppSubTitleFontSize}" FontWeight="Bold"
+                                   Margin="9,0,0,0" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource Gp.Brush.NavText}" />
+                    </StackPanel>
+
+                    <Border DockPanel.Dock="Left" Style="{StaticResource GpVerticalSeparator}" Margin="4,9" />
+
+                    <!-- 一级模块横向菜单：即「顶部栏」承载的大功能菜单。
+                         模块数量由插件决定（当前 14 个），一屏必然放不下，
+                         所以这里只显示「排得下」的那一段（VisibleModuleItems），
+                         其余收进右侧「⋯」下拉（OverflowModuleItems）。
+                         排得下几个由 MainWindow.ReflowTopModules 按实测渲染宽度算——
+                         模块名长度随语言变、字号可调，写死数量必然出错。 -->
+                    <Grid x:Name="ModuleArea" VerticalAlignment="Stretch" MinWidth="0">
+                        <Grid.ColumnDefinitions>
+                            <!-- 列表占满剩余宽度并自行裁剪，绝不把后面的按钮挤出可视区 -->
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <ListBox x:Name="ModuleList" Grid.Column="0"
+                                 ItemsSource="{Binding VisibleModuleItems}"
+                                 SelectedItem="{Binding SelectedModule, Mode=TwoWay}"
+                                 ItemTemplate="{StaticResource ModuleItemTemplate}"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 Padding="0"
+                                 VerticalAlignment="Stretch"
+                                 ItemContainerStyle="{StaticResource GpTopMenuListItem}"
+                                 ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Hidden">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                        </ListBox>
+
+                        <Button x:Name="ModuleOverflowButton" Grid.Column="1"
+                                Width="34" Height="34" Margin="2,0,6,0"
+                                Style="{StaticResource GpTopBarIconButton}"
+                                Click="OnModuleOverflowToggle" ToolTip="{lex:Loc Wcs.A.More}"
+                                Visibility="{Binding IsModuleOverflowVisible, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <materialDesign:PackIcon Kind="DotsHorizontal" Width="18" Height="18" />
+                        </Button>
+                    </Grid>
+                </DockPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ============================== 侧栏 + 标签页 + 内容区 ============================== -->
+        <Grid x:Name="WorkspaceGrid" Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="{Binding SidebarColumnWidth}" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ===== 左侧多级侧边栏（与顶栏同一块导航面） =====
+                 右侧 1px 分隔线：浅色主题下导航面与页面底色都接近白灰，
+                 没有这道线时侧栏和内容区会糊成一片（深色主题下它是淡淡的白线）。 -->
+            <Border Grid.Column="0" x:Name="SidebarBorder" Background="{DynamicResource Gp.Brush.Nav}"
+                    BorderBrush="{DynamicResource Gp.Brush.NavLine}" BorderThickness="0,0,1,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- 折叠 / 展开 -->
+                    <Grid Grid.Row="0" Margin="0,6,0,4">
+                        <TextBlock Text="{Binding SelectedModule.DisplayName}"
+                                   Margin="12,0,38,0" VerticalAlignment="Center"
+                                   FontSize="{DynamicResource AppBodyFontSize}" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Gp.Brush.NavText}"
+                                   TextTrimming="CharacterEllipsis"
+                                   Visibility="{Binding IsSidebarCollapsed, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
+
+                        <Button HorizontalAlignment="Right" Margin="0,0,4,0"
+                                Click="OnSidebarToggleClick"
+                                Style="{StaticResource GpIconButton}"
+                                Width="28" Height="28" Padding="0"
+                                Foreground="{DynamicResource Gp.Brush.NavText}"
+                                ToolTip="{Binding SidebarToggleToolTip}">
+                            <materialDesign:PackIcon Width="16" Height="16">
+                                <materialDesign:PackIcon.Style>
+                                    <Style TargetType="materialDesign:PackIcon">
+                                        <Setter Property="Kind" Value="ChevronLeft" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSidebarCollapsed}" Value="True">
+                                                <Setter Property="Kind" Value="ChevronRight" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </materialDesign:PackIcon.Style>
+                            </materialDesign:PackIcon>
+                        </Button>
+                    </Grid>
+
+                    <!-- 展开态：当前模块下的多级菜单树。
+                         折叠态不在这里渲染——TreeView 的层级缩进与展开箭头会把 68px 内的
+                         图标挤出可视区，故折叠态改由下方 CollapsedMenuList 扁平渲染。 -->
+                    <TreeView x:Name="MenuTree" Grid.Row="1"
+                              ItemsSource="{Binding SidebarItems}"
+                              SelectedItemChanged="OnMenuSelected"
+                              ItemTemplate="{StaticResource MenuItemTemplate}"
+                              Background="Transparent"
+                              BorderThickness="0"
+                              Padding="6,2"
+                              ScrollViewer.VerticalScrollBarVisibility="Auto"
+                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                              Visibility="{Binding IsSidebarCollapsed, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                        <TreeView.ItemContainerStyle>
+                            <Style TargetType="TreeViewItem" BasedOn="{StaticResource GpSideTreeItem}">
+                                <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+                                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                                <Setter Property="Visibility" Value="{Binding IsVisible, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                <!-- 点分组行主体也能收缩 / 展开（箭头由模板内的 Expander 负责） -->
+                                <EventSetter Event="PreviewMouseLeftButtonDown" Handler="OnMenuItemPreviewMouseDown" />
+                            </Style>
+                        </TreeView.ItemContainerStyle>
+                    </TreeView>
+
+                    <!-- 折叠态（68px 图标条）：扁平行渲染，无层级缩进 / 无展开箭头。
+                         VerticalScrollBarVisibility 必须是 Hidden 而不是 Auto：
+                         这条只有 68px 宽，一旦 Auto 判定溢出（哪怕只差 1px）就会插入
+                         17px 的竖滚动条 —— 既吃掉 1/4 宽度，又会在深色导航面上留下
+                         一条偏暗竖带，看起来像「界面错乱」。Hidden 保留滚轮滚动能力，
+                         只是不画滚动条（与上方标签条同一处理思路，自检有几何断言）。 -->
+                    <ListBox x:Name="CollapsedMenuList" Grid.Row="1"
+                             ItemsSource="{Binding CollapsedMenuItems}"
+                             ItemTemplate="{StaticResource CollapsedRowTemplate}"
+                             SelectionChanged="OnCollapsedMenuSelectionChanged"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Padding="0,4"
+                             HorizontalContentAlignment="Stretch"
+                             ScrollViewer.VerticalScrollBarVisibility="Hidden"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             VirtualizingPanel.IsVirtualizing="False"
+                             Visibility="{Binding IsSidebarCollapsed, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Margin" Value="2,0" />
+                                <Setter Property="MinHeight" Value="0" />
+                                <Setter Property="Background" Value="Transparent" />
+                                <Setter Property="Cursor" Value="Hand" />
+                                <Setter Property="Visibility" Value="{Binding IsVisible, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="4">
+                                                <ContentPresenter />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Gp.Brush.NavHover}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <!-- 分隔标记不可选中、不可悬停高亮 -->
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsGroup}" Value="True">
+                                        <Setter Property="IsEnabled" Value="False" />
+                                        <Setter Property="Focusable" Value="False" />
+                                        <Setter Property="Margin" Value="0" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                    </ListBox>
+
+                    <!-- 折叠态底部：仅退出图标 -->
+                    <Button Grid.Row="2" Margin="0,4,0,8"
+                            Command="{Binding LogoutCommand}" HorizontalAlignment="Center"
+                            Style="{StaticResource GpIconButton}"
+                            Foreground="{DynamicResource Gp.Brush.NavTextMuted}"
+                            ToolTip="{lex:Loc Logout}"
+                            Visibility="{Binding IsSidebarCollapsed, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <materialDesign:PackIcon Kind="Logout" Width="19" Height="19" />
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- 侧栏宽度拖拽条（仅展开时可拖） -->
+            <GridSplitter Grid.Column="1" Width="3" HorizontalAlignment="Center" VerticalAlignment="Stretch"
+                          Background="Transparent"
+                          Visibility="{Binding IsSidebarCollapsed, Converter={StaticResource InverseBoolToVisibilityConverter}}"
+                          DragCompleted="OnSidebarResize" />
+
+            <!-- ===== 标签页 + 内容区 ===== -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <!-- 40 而不是 36：标签本身 26，加上行内上下留白，
+                         必须给滚动条留出真实预算，否则「内容比视口高 1px」就会
+                         触发横向滚动条并把标签裁掉一半（改版时踩过的坑，自检有几何断言） -->
+                    <RowDefinition Height="40" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- TagsView：顶部标签页 -->
+                <Border Grid.Row="0"
+                        Background="{DynamicResource Gp.Brush.TagsBar}"
+                        BorderBrush="{DynamicResource Gp.Brush.Border}"
+                        BorderThickness="0,0,0,1">
+                    <DockPanel LastChildFill="True">
+                        <!-- 右侧快捷操作 -->
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
+                                    Margin="6,0,8,0">
+                            <Button Style="{StaticResource GpIconButton}" Width="26" Height="26"
+                                    Command="{Binding RefreshActiveTabCommand}"
+                                    ToolTip="{lex:Loc Main.RefreshTab}">
+                                <materialDesign:PackIcon Kind="Refresh" Width="14" Height="14" />
+                            </Button>
+
+                            <Button Style="{StaticResource GpIconButton}" Width="26" Height="26"
+                                    Command="{Binding CloseOtherDocumentsCommand}"
+                                    ToolTip="{lex:Loc Main.CloseOthers}">
+                                <materialDesign:PackIcon Kind="TabUnselected" Width="14" Height="14" />
+                            </Button>
+
+                            <Button Style="{StaticResource GpIconButton}" Width="26" Height="26"
+                                    Command="{Binding CloseAllDocumentsCommand}"
+                                    ToolTip="{lex:Loc Main.CloseAllTabs}">
+                                <materialDesign:PackIcon Kind="CloseBoxMultipleOutline" Width="14" Height="14" />
+                            </Button>
+
+                            <!-- 布局（保存 / 重置 / 视图面板显隐） -->
+                            <Menu Background="Transparent" VerticalAlignment="Center">
+                                <MenuItem Padding="0" ToolTip="{lex:Loc Main.ViewLayout}">
+                                    <MenuItem.Header>
+                                        <materialDesign:PackIcon Kind="DotsHorizontal" Width="15" Height="15" />
+                                    </MenuItem.Header>
+                                    <MenuItem Header="{lex:Loc View}">
+                                        <MenuItem Header="{lex:Loc ShowHidePanes}"
+                                                  ItemsSource="{Binding ViewPanes}"
+                                                  ItemTemplate="{StaticResource ViewMenuItemTemplate}">
+                                            <MenuItem.ItemContainerStyle>
+                                                <Style TargetType="MenuItem">
+                                                    <Setter Property="Command" Value="{Binding DataContext.TogglePaneCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                                                    <Setter Property="CommandParameter" Value="{Binding}" />
+                                                    <Setter Property="IsCheckable" Value="True" />
+                                                    <Setter Property="IsChecked" Value="{Binding IsVisible, Mode=OneWay}" />
+                                                </Style>
+                                            </MenuItem.ItemContainerStyle>
+                                        </MenuItem>
+                                    </MenuItem>
+                                    <MenuItem Header="{lex:Loc SaveLayout}" Command="{Binding SaveLayoutCommand}" InputGestureText="Ctrl+S" />
+                                    <MenuItem Header="{lex:Loc ResetLayout}" Command="{Binding ResetLayoutCommand}" />
+                                    <Separator />
+                                    <MenuItem Header="{lex:Loc CloseAllDocuments}" Command="{Binding CloseAllDocumentsCommand}" InputGestureText="Ctrl+Shift+W" />
+                                </MenuItem>
+                            </Menu>
+                        </StackPanel>
+
+                        <!-- 标签条：横向滚动改为「隐藏滚动条 + 左右按钮 + 滚轮横滚」。
+                             用 Auto 滚动条的话它会占掉行高，标签只能露出一半；
+                             Hidden 仍然可以编程滚动，只是不画那条占位的横条。 -->
+                        <DockPanel LastChildFill="True">
+                            <Button x:Name="TagScrollLeftButton" DockPanel.Dock="Left"
+                                    Style="{StaticResource GpIconButton}" Width="22" Height="22" Padding="0"
+                                    Margin="4,0,2,0" VerticalAlignment="Center" IsEnabled="False"
+                                    Click="OnTagScrollLeft" ToolTip="{lex:Loc Main.ScrollTabsLeft}">
+                                <materialDesign:PackIcon Kind="ChevronLeft" Width="15" Height="15" />
+                            </Button>
+
+                            <Button x:Name="TagScrollRightButton" DockPanel.Dock="Right"
+                                    Style="{StaticResource GpIconButton}" Width="22" Height="22" Padding="0"
+                                    Margin="2,0,4,0" VerticalAlignment="Center" IsEnabled="False"
+                                    Click="OnTagScrollRight" ToolTip="{lex:Loc Main.ScrollTabsRight}">
+                                <materialDesign:PackIcon Kind="ChevronRight" Width="15" Height="15" />
+                            </Button>
+
+                            <ScrollViewer x:Name="TagScroll"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Disabled"
+                                          PreviewMouseWheel="OnTagStripMouseWheel"
+                                          ScrollChanged="OnTagScrollChanged">
+                                <ListBox x:Name="TagList"
+                                         ItemsSource="{Binding OpenDocuments}"
+                                         SelectedItem="{Binding Workspace.ActiveDocument, Mode=TwoWay}"
+                                         ItemTemplate="{StaticResource TagItemTemplate}"
+                                         ItemContainerStyle="{StaticResource GpTagViewItem}"
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         Padding="0"
+                                         Margin="0"
+                                         VerticalContentAlignment="Center"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                                    <ListBox.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" />
+                                        </ItemsPanelTemplate>
+                                    </ListBox.ItemsPanel>
+                                </ListBox>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- ===== 停靠工作区（主内容区） ===== -->
+                <docking:DockWorkspaceView Grid.Row="1" DataContext="{Binding Workspace}" />
+
+                <!-- ===== 命令面板（Ctrl+K） ===== -->
+                <Border Grid.Row="0" Grid.RowSpan="2"
+                        Background="#66000000"
+                        Visibility="{Binding IsCommandPaletteOpen, Converter={StaticResource BoolToVisibilityConverter}}"
+                        MouseLeftButtonDown="OnPaletteBackgroundClick">
+                    <Border Width="620" MaxHeight="480"
+                            VerticalAlignment="Top" Margin="0,90,0,0"
+                            Background="{DynamicResource Gp.Brush.Card}"
+                            CornerRadius="8" Padding="0">
+                        <Border.Style>
+                            <!-- 打开时 150ms 淡入，只动 Opacity 不动几何，标签条 / 停靠布局断言不受影响 -->
+                            <Style TargetType="Border">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsCommandPaletteOpen}" Value="True">
+                                        <DataTrigger.EnterActions>
+                                            <BeginStoryboard Storyboard="{StaticResource GpFadeInStoryboard}" />
+                                        </DataTrigger.EnterActions>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.35" />
+                        </Border.Effect>
+
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <TextBox x:Name="CommandSearchBox" Grid.Row="0" Margin="16,16,16,8"
+                                     Style="{StaticResource GpTextBox}"
+                                     Tag="{lex:Loc SearchPageHint}"
+                                     Text="{Binding CommandSearchText, UpdateSourceTrigger=PropertyChanged}"
+                                     PreviewKeyDown="OnCommandSearchKeyDown" />
+
+                            <ListBox Grid.Row="1" x:Name="CommandListBox"
+                                     ItemsSource="{Binding CommandItems}"
+                                     SelectedIndex="{Binding CommandSelectedIndex, Mode=TwoWay}"
+                                     ItemTemplate="{StaticResource CommandItemTemplate}"
+                                     MaxHeight="360"
+                                     MouseDoubleClick="OnCommandItemDoubleClick">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border x:Name="Bd" Background="Transparent">
+                                                        <ContentPresenter />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Gp.Brush.RowHover}" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Gp.Brush.RowSelected}" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- ============================== 状态栏 ============================== -->
+        <Border Grid.Row="2"
+                Background="{DynamicResource Gp.Brush.StatusBar}"
+                BorderBrush="{DynamicResource Gp.Brush.Border}"
+                BorderThickness="0,1,0,0"
+                Padding="12,0">
+            <DockPanel LastChildFill="True">
+                <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center" FontSize="{DynamicResource AppSmallFontSize}"
+                           TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource Gp.Brush.TextSecondary}" />
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <!-- 全局仿真常驻警示：开启时必须一眼看见，不能只藏在偏好设置里 -->
+                    <Border VerticalAlignment="Center" Margin="0,0,12,0" Padding="8,2"
+                            CornerRadius="3" BorderThickness="1"
+                            Background="{DynamicResource Gp.Brush.WarningBg}"
+                            BorderBrush="{DynamicResource Gp.Brush.WarningBorder}"
+                            ToolTip="{Binding SimulationHint}"
+                            Visibility="{Binding IsSimulationMode, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Flask" Width="13" Height="13"
+                                                     VerticalAlignment="Center"
+                                                     Foreground="{DynamicResource Gp.Brush.Warning}" />
+                            <TextBlock Text="{Binding SimulationBadgeText}" Margin="5,0,0,0"
+                                       VerticalAlignment="Center"
+                                       FontSize="{DynamicResource AppSmallFontSize}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Gp.Brush.Warning}" />
+                        </StackPanel>
+                    </Border>
+
+                    <materialDesign:PackIcon VerticalAlignment="Center" Width="14" Height="14" Margin="12,0,5,0">
+                        <materialDesign:PackIcon.Style>
+                            <Style TargetType="materialDesign:PackIcon">
+                                <Setter Property="Kind" Value="CheckCircle" />
+                                <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.Success}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsDatabaseHealthy}" Value="False">
+                                        <Setter Property="Kind" Value="AlertCircle" />
+                                        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.Danger}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </materialDesign:PackIcon.Style>
+                    </materialDesign:PackIcon>
+                    <TextBlock Text="{Binding HealthText}" VerticalAlignment="Center" Margin="0,0,14,0"
+                               FontSize="{DynamicResource AppSmallFontSize}" Foreground="{DynamicResource Gp.Brush.TextSecondary}" />
+
+                    <TextBlock VerticalAlignment="Center" Margin="0,0,14,0" FontSize="{DynamicResource AppSmallFontSize}"
+                               Foreground="{DynamicResource Gp.Brush.TextSecondary}">
+                        <Run Text="{lex:Loc RunningJobs}" />
+                        <Run Text="{Binding RunningJobCount, Mode=OneWay}" />
+                    </TextBlock>
+
+                    <TextBlock Text="{Binding PluginSummary}" VerticalAlignment="Center" Margin="0,0,14,0"
+                               FontSize="{DynamicResource AppSmallFontSize}" Foreground="{DynamicResource Gp.Brush.TextSecondary}" />
+                    <TextBlock Text="{Binding ClockText}" VerticalAlignment="Center" FontSize="{DynamicResource AppSmallFontSize}"
+                               Foreground="{DynamicResource Gp.Brush.TextSecondary}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ============================== 一级模块溢出浮层 ============================== -->
+        <!-- 模块数量由插件决定，顶栏放不下时不能让模块被静默挤没，这里「⋯」接住排不下的那些。
+             数据源只放 OverflowModuleItems：顶栏已经看得见的模块不在下拉里重复出现。 -->
+        <Popup x:Name="ModuleOverflowPopup" PlacementTarget="{Binding ElementName=ModuleOverflowButton}"
+               Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+            <Border Style="{StaticResource GpPopupCard}" Width="210" Padding="6" Margin="0,6,0,0">
+                <ListBox x:Name="ModuleOverflowList"
+                         ItemsSource="{Binding OverflowModuleItems}"
+                         SelectedItem="{Binding SelectedModule, Mode=OneWay}"
+                         ItemTemplate="{StaticResource ModuleItemTemplate}"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         Padding="0"
+                         HorizontalContentAlignment="Stretch"
+                         MaxHeight="420"
+                         SelectionChanged="OnModuleOverflowSelectionChanged">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="Cursor" Value="Hand" />
+                            <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextRegular}" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="10,7">
+                                            <ContentPresenter VerticalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Gp.Brush.RowHover}" />
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Gp.Brush.RowSelected}" />
+                                                <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.Primary}" />
+                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                </ListBox>
+            </Border>
+        </Popup>
+
+        <!-- ============================== 偏好设置浮层 ============================== -->
+        <Popup x:Name="SettingsPopup" PlacementTarget="{Binding ElementName=SettingsButton}"
+               Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+            <Border Style="{StaticResource GpPopupCard}" Width="260" Margin="0,6,0,0">
+                <StackPanel>
+                    <TextBlock Text="{lex:Loc Theme}" Style="{StaticResource GpTextSecondary}" Margin="0,0,0,6" />
+                    <!-- 偏好设置是换肤的唯一入口（顶栏那对已注释），x:Name 供自检断言取用 -->
+                    <ComboBox x:Name="SettingsThemeCombo"
+                              ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
+                              Style="{StaticResource GpComboBox}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <TextBlock Text="{lex:Loc Language}" Style="{StaticResource GpTextSecondary}" Margin="0,14,0,6" />
+                    <ComboBox x:Name="SettingsLanguageCombo"
+                              ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
+                              Style="{StaticResource GpComboBox}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding ListDisplay}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <TextBlock Text="{lex:Loc Main.DarkMode}" Style="{StaticResource GpTextSecondary}" Margin="0,14,0,6" />
+                    <ToggleButton Style="{StaticResource GpToggleSwitch}"
+                                  IsChecked="{Binding IsDarkMode, Mode=TwoWay}" />
+
+                    <!-- 全局仿真：不是普通偏好，按钮文案明确写“开启/关闭”，旁边给出代价说明 -->
+                    <TextBlock Text="{lex:Loc Main.Simulation}" Style="{StaticResource GpTextSecondary}" Margin="0,14,0,6" />
+                    <Button Style="{StaticResource GpButton}" HorizontalAlignment="Stretch"
+                            Command="{Binding ToggleSimulationCommand}"
+                            Content="{Binding SimulationToggleText}" />
+                    <TextBlock Text="{Binding SimulationHint}" TextWrapping="Wrap" Margin="0,6,0,0"
+                               FontSize="{DynamicResource AppSmallFontSize}"
+                               Foreground="{DynamicResource Gp.Brush.TextSecondary}" />
+
+                    <TextBlock Text="{lex:Loc Main.IncreaseFont}" Style="{StaticResource GpTextSecondary}" Margin="0,14,0,6" />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource GpButton}" MinWidth="40" Width="40" Padding="0"
+                                Command="{Binding DecreaseFontCommand}" Content="A-" Margin="0,0,6,0" />
+                        <Button Style="{StaticResource GpButton}" MinWidth="40" Width="40" Padding="0"
+                                Command="{Binding IncreaseFontCommand}" Content="A+" Margin="0,0,6,0" />
+                        <Button Style="{StaticResource GpButton}" MinWidth="40" Padding="8,0"
+                                Command="{Binding ResetFontCommand}" Content="{lex:Loc Common.RestoreDefault}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <!-- ============================== 用户菜单浮层（已注释） ============================== -->
+        <!-- 按要求「子菜单功能全部注释掉」：入口已改为顶栏的「退出」按钮，点击直接退出登录。
+             原浮层（用户名 / 角色 + 插件管理 / 系统监控 / 退出登录）整体保留在下方注释里，取消注释即可恢复。
+             恢复时要成对处理：① 本段 XAML；② MainWindow.xaml.cs 的 OnUserMenuToggle；
+             ③ UserButton 上把 Command="LogoutCommand" 换回 Click="OnUserMenuToggle"（并可按需加回箭头）。
+        -->
+        <!--
+        <Popup x:Name="UserPopup" PlacementTarget="{Binding ElementName=UserButton}"
+               Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+            <Border Style="{StaticResource GpPopupCard}" Width="210" Padding="6" Margin="0,6,0,0">
+                <StackPanel>
+                    <StackPanel Margin="10,8,10,10">
+                        <TextBlock Text="{Binding CurrentUserDisplay}" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Gp.Brush.TextPrimary}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding CurrentRoleDisplay}" FontSize="{DynamicResource AppSmallFontSize}" Margin="0,3,0,0"
+                                   Foreground="{DynamicResource Gp.Brush.TextSecondary}"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+
+                    <Border Style="{StaticResource GpHorizontalSeparator}" Margin="0,0,0,6" />
+
+                    <Button Style="{StaticResource GpPopupMenuItem}" Command="{Binding OpenPluginManagerCommand}"
+                            Content="{lex:Loc Menu.Plugins}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left" />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Gp.Brush.RowHover}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <Button Style="{StaticResource GpPopupMenuItem}" Command="{Binding OpenSystemMonitorCommand}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left" />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Gp.Brush.RowHover}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <TextBlock Text="{lex:Loc Menu.Monitor}" />
+                    </Button>
+
+                    <Border Style="{StaticResource GpHorizontalSeparator}" Margin="6,6" />
+
+                    <Button Style="{StaticResource GpPopupMenuItem}" Command="{Binding LogoutCommand}"
+                            Foreground="{DynamicResource Gp.Brush.Danger}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="{Binding Padding, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="Logout" Width="16" Height="16" VerticalAlignment="Center"
+                                                                 Foreground="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
+                                        <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Gp.Brush.DangerBg}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <TextBlock Text="{lex:Loc Logout}" />
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Popup>
+        -->
+    </Grid>
+</Window>

@@ -1,0 +1,35 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:avalonDock="https://github.com/Dirkster99/AvalonDock"
+    xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/VM.Start;component/Assets/Styles/Icon.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/VM.Start;component/Assets/Styles/ButtonStyle.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/VM.Start;component/Assets/Styles/TabControlStyle.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/VM.Start;component/Assets/Styles/MenuStyle.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/VM.Start;component/Assets/Styles/TreeViewStyle.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/VM.Start;component/Assets/Styles/TextBoxStyle.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/VM.Start;component/Assets/Styles/Chip.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/VM.Start;component/Assets/Styles/Converter.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/VM.Start;component/Assets/Styles/BackrgroundStyle.xaml" />
+        <ResourceDictionary>
+            <FontFamily x:Key="iconfont">pack://application:,,,/VM.Start;component/Assets/Fonts/#iconfont</FontFamily>
+            <FontFamily x:Key="digital_display">pack://application:,,,/Motion.Start;component/Assets/Fonts/#digital display</FontFamily>
+            <Style TargetType="mah:MetroWindow">
+                <Setter Property="Background" Value="{DynamicResource MahApps.Brushes.ThemeBackground}" />
+                <Setter Property="GlowBrush" Value="{DynamicResource MahApps.Brushes.Accent}" />
+                <!--
+                视觉域的模块参数窗（ModuleViewBase）等弹窗是 MetroWindow，窗口根上既没有
+                Background 也没有 Foreground：原版靠 MahApps 深色皮肤默认值撑起来，换到 GP
+                浅色主题后就成了「浅底 + 浅字」。这里把文字色钉在平台语义色上，
+                没有显式指定 Foreground 的 TextBlock / 按钮标题全部跟着走。
+                -->
+                <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextPrimary}" />
+                <Setter Property="TextElement.Foreground" Value="{DynamicResource Gp.Brush.TextPrimary}" />
+                <Setter Property="TextElement.FontFamily" Value="{DynamicResource GpFontFamily}" />
+            </Style>
+        </ResourceDictionary>
+
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

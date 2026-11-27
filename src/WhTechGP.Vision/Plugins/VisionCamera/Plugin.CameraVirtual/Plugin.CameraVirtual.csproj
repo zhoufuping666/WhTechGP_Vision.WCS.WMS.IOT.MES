@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>9.0</LangVersion>
+    <AssemblyName>Plugin.CameraVirtual</AssemblyName>
+    <RootNamespace>Plugin.CameraVirtual</RootNamespace>
+    <Version>1.0.0</Version>
+    <EnableUnsafeBinaryFormatterSerialization>true</EnableUnsafeBinaryFormatterSerialization>
+    <NoWarn>CS0618;CS8632;CS0168;CS0219;SYSLIB0011;CA1416;NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\WhTechGP.VisionHost\WhTechGP.VisionHost.csproj" />
+    <ProjectReference Include="..\..\..\OpenCvDotNet\OpenCvDotNet.csproj" />
+    <ProjectReference Include="..\..\..\WhTechGP.VM.OpenCv\WhTechGP.VM.OpenCv.csproj" />
+  </ItemGroup>
+
+</Project>

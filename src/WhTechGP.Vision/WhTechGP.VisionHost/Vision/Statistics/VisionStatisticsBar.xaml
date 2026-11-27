@@ -1,0 +1,69 @@
+<UserControl x:Class="VM.Start.Views.Statistics.VisionStatisticsBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d" d:DesignHeight="64" d:DesignWidth="900">
+    <!--
+    视觉统计条：总周期 / OK / NG / 良率 / 平均节拍。
+    与「视觉统计看板」共用同一套绑定属性（VisionDashboardViewModel），
+    看板页原样保留，工作台顶部复用它，保证两处统计口径与刷新逻辑完全一致。
+
+    配色改走 Gp.Brush.* 语义令牌：原来写死 #1E88E5/#43A047/#E53935/#8E24AA/#F4511E
+    五个互不相干的色值，一换平台主题这排卡片就成了界面里唯一的「另一个调色板」。
+    现在主色/成功/危险/信息/警告五个语义色与平台一致，换肤和换强调色自动跟随。
+    卡片上的字号色保持 Gp.Brush.OnPrimary（恒白），副标题用同色降透明度。
+    -->
+    <UniformGrid Columns="5">
+        <Border Background="{DynamicResource Gp.Brush.Primary}"
+                CornerRadius="{DynamicResource GpCardCornerRadius}"
+                Margin="0,0,8,0" Padding="12,6">
+            <StackPanel>
+                <TextBlock Text="{Binding TotalText}" Foreground="{DynamicResource Gp.Brush.OnPrimary}"
+                           Opacity="0.8" FontSize="12" />
+                <TextBlock Text="{Binding TotalCount}" Foreground="{DynamicResource Gp.Brush.OnPrimary}"
+                           FontSize="22" FontWeight="Bold" />
+            </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource Gp.Brush.Success}"
+                CornerRadius="{DynamicResource GpCardCornerRadius}"
+                Margin="0,0,8,0" Padding="12,6">
+            <StackPanel>
+                <TextBlock Text="{Binding OkText}" Foreground="{DynamicResource Gp.Brush.OnPrimary}"
+                           Opacity="0.8" FontSize="12" />
+                <TextBlock Text="{Binding OkCount}" Foreground="{DynamicResource Gp.Brush.OnPrimary}"
+                           FontSize="22" FontWeight="Bold" />
+            </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource Gp.Brush.Danger}"
+                CornerRadius="{DynamicResource GpCardCornerRadius}"
+                Margin="0,0,8,0" Padding="12,6">
+            <StackPanel>
+                <TextBlock Text="{Binding NgText}" Foreground="{DynamicResource Gp.Brush.OnPrimary}"
+                           Opacity="0.8" FontSize="12" />
+                <TextBlock Text="{Binding NgCount}" Foreground="{DynamicResource Gp.Brush.OnPrimary}"
+                           FontSize="22" FontWeight="Bold" />
+            </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource Gp.Brush.Info}"
+                CornerRadius="{DynamicResource GpCardCornerRadius}"
+                Margin="0,0,8,0" Padding="12,6">
+            <StackPanel>
+                <TextBlock Text="{Binding YieldText}" Foreground="{DynamicResource Gp.Brush.OnPrimary}"
+                           Opacity="0.8" FontSize="12" />
+                <TextBlock Text="{Binding YieldPercent}" Foreground="{DynamicResource Gp.Brush.OnPrimary}"
+                           FontSize="22" FontWeight="Bold" />
+            </StackPanel>
+        </Border>
+        <Border Background="{DynamicResource Gp.Brush.Warning}"
+                CornerRadius="{DynamicResource GpCardCornerRadius}"
+                Padding="12,6">
+            <StackPanel>
+                <TextBlock Text="{Binding AvgTimeText}" Foreground="{DynamicResource Gp.Brush.OnPrimary}"
+                           Opacity="0.8" FontSize="12" />
+                <TextBlock Text="{Binding AvgElapsed}" Foreground="{DynamicResource Gp.Brush.OnPrimary}"
+                           FontSize="22" FontWeight="Bold" />
+            </StackPanel>
+        </Border>
+    </UniformGrid>
+</UserControl>

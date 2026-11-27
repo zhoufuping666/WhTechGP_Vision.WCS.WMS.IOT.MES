@@ -1,0 +1,17 @@
+﻿{
+  "tag": "09-mindvision",
+  "vm": "09-mindvision.vm",
+  "image": "x.png",
+  "modules": [
+    {"name": "采集图像", "status": "OK", "elapsedMs": "31", "type": "Plugin.GrabImage.ViewModels.GrabImageViewModel"}
+  ],
+  "outputs": {
+    "采集图像": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "31", "type": "int", "note": ""},
+      "图像": {"value": "<VM.OpenCv.Config.RImage>", "type": "CvImage", "note": ""}
+    }
+  },
+  "globals": {
+  }
+}

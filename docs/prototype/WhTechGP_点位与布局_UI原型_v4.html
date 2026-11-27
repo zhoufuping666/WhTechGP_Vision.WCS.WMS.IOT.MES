@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WhTechGP · 点位 + 图片布局工作台 UI 原型 v4</title>
+<style>
+:root{
+  --nav-a:#256DB6; --nav-b:#388CDF; --accent:#2E86DE;
+  --accent-soft:#E8F1FB; --accent-line:#BBD6F2;
+  --fg:#26323B; --fg-2:#5A6A78; --fg-3:#93A1AE;
+  --bg:#FFFFFF; --surface:#F5F8FC; --card:#FFFFFF;
+  --line:#E3E9F0; --line-2:#EEF2F7;
+  --ok:#1E9E6A; --ok-bg:#E7F7F0; --warn:#D98A00; --warn-bg:#FFF4E2;
+  --err:#D64545; --err-bg:#FDECEC; --info:#2E86DE;
+  --shadow:0 1px 3px rgba(20,50,80,.08),0 6px 18px rgba(20,50,80,.05);
+  --radius:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",Arial,sans-serif;color:var(--fg);background:var(--bg);font-size:13px;line-height:1.5;overflow:hidden}
+.app{display:flex;flex-direction:column;height:100vh}
+
+/* ---------- 顶栏 ---------- */
+.topbar{height:48px;flex:0 0 48px;background:linear-gradient(90deg,var(--nav-a),var(--nav-b));color:#fff;display:flex;align-items:center;padding:0 18px;gap:18px;box-shadow:0 2px 8px rgba(20,60,110,.18);z-index:20}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;letter-spacing:.3px;white-space:nowrap}
+.brand .logo{width:24px;height:24px;border-radius:6px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:13px;border:1px solid rgba(255,255,255,.35)}
+.topbar .sep{width:1px;height:20px;background:rgba(255,255,255,.28)}
+.page-title{font-size:14px;font-weight:600;opacity:.96}
+.top-spacer{flex:1}
+.top-search{width:220px;height:28px;border-radius:14px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);display:flex;align-items:center;gap:7px;padding:0 11px;font-size:12px;color:rgba(255,255,255,.85)}
+.top-chip{height:28px;padding:0 10px;border-radius:6px;background:rgba(255,255,255,.14);display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer}
+.top-chip:hover{background:rgba(255,255,255,.24)}
+.avatar{width:26px;height:26px;border-radius:50%;background:#fff;color:var(--nav-a);display:grid;place-items:center;font-weight:700;font-size:12px}
+
+/* ---------- 主体 ---------- */
+.body{display:flex;flex:1;min-height:0}
+.rail{width:68px;flex:0 0 68px;background:linear-gradient(180deg,#1F5C9E,#2A6FB8);display:flex;flex-direction:column;align-items:center;padding-top:10px;gap:4px}
+.rail-item{width:52px;height:52px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:rgba(255,255,255,.72);cursor:pointer;transition:.15s;border:1px solid transparent}
+.rail-item:hover{background:rgba(255,255,255,.12);color:#fff}
+.rail-item.active{background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.3)}
+.rail-item .ico{font-size:17px;line-height:1}
+.rail-item .txt{font-size:10px;white-space:nowrap}
+.rail-bottom{margin-top:auto;margin-bottom:12px}
+
+.subnav{width:190px;flex:0 0 190px;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.subnav h3{font-size:11px;color:var(--fg-3);text-transform:uppercase;letter-spacing:1px;padding:16px 16px 8px;font-weight:600}
+.nav-group{padding:0 8px}
+.nav-item{height:34px;display:flex;align-items:center;gap:9px;padding:0 10px;border-radius:6px;color:var(--fg-2);cursor:pointer;margin-bottom:2px;font-size:12.5px}
+.nav-item:hover{background:#EAF1F9;color:var(--fg)}
+.nav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.nav-item .dot{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.nav-item.active .dot{background:var(--accent)}
+.subnav .hint{margin:auto 14px 14px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:7px;font-size:11px;color:var(--fg-2);line-height:1.7}
+.subnav .hint b{color:var(--accent)}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--bg)}
+.tabstrip{height:36px;flex:0 0 36px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:stretch;padding-left:10px}
+.tab{display:flex;align-items:center;gap:7px;padding:0 14px;background:#E9EFF6;border:1px solid var(--line);border-bottom:none;border-radius:6px 6px 0 0;margin-right:2px;font-size:12px;color:var(--fg-2);cursor:pointer}
+.tab.active{background:#fff;color:var(--accent);font-weight:600;border-top:2px solid var(--accent)}
+.tab .x{color:var(--fg-3);font-size:11px}
+.content{flex:1;overflow:auto;padding:16px 18px 26px}
+
+/* ---------- 通用组件 ---------- */
+.page{display:none}
+.page.show{display:block}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;gap:16px}
+.page-head h1{font-size:18px;font-weight:700;letter-spacing:.2px}
+.page-head p{color:var(--fg-2);font-size:12px;margin-top:4px;max-width:760px}
+.btn{height:30px;padding:0 13px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--fg);cursor:pointer;font-size:12px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--accent-line);background:var(--accent-soft)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:#2476C6}
+.btn.ghost{background:transparent}
+.btn.sm{height:26px;padding:0 9px;font-size:11px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.sep-v{width:1px;height:18px;background:var(--line);margin:0 3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-h{height:38px;padding:0 14px;border-bottom:1px solid var(--line-2);display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:12.5px}
+.card-b{padding:12px 14px}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:10.5px;font-weight:600;line-height:17px}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+.tag.err{background:var(--err-bg);color:var(--err)}
+.tag.info{background:var(--accent-soft);color:var(--accent)}
+.tag.gray{background:#EEF2F6;color:var(--fg-2)}
+.mono{font-family:Consolas,"Courier New",monospace;font-size:11.5px}
+.muted{color:var(--fg-3)}
+.divider{height:1px;background:var(--line-2);margin:10px 0}
+
+/* ---------- 表格 ---------- */
+table{border-collapse:collapse;width:100%;font-size:12px}
+th{background:var(--surface);color:var(--fg-2);font-weight:600;text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:2}
+td{padding:7px 9px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+tr:hover td{background:#F8FBFF}
+tr.sel td{background:var(--accent-soft)!important}
+tr.dirty td{background:#FFF9EC}
+tr.dirty td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+.tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+.tbl-wrap table{min-width:960px}
+.inp{height:25px;border:1px solid transparent;border-radius:4px;padding:0 6px;width:100%;font-size:12px;background:transparent;color:var(--fg);font-family:inherit}
+.inp:hover{border-color:var(--line)}
+.inp:focus{border-color:var(--accent);background:#fff;outline:none}
+select.inp{cursor:pointer}
+.dot-live{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:6px}
+.dot-live.on{background:var(--ok);box-shadow:0 0 0 3px var(--ok-bg)}
+.dot-live.off{background:var(--fg-3)}
+
+/* ---------- 设备与驱动 ---------- */
+.cols2{display:grid;grid-template-columns:262px 1fr;gap:14px;align-items:start}
+.device-list{padding:8px}
+.device{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;cursor:pointer;border:1px solid transparent}
+.device:hover{background:var(--surface)}
+.device.active{background:var(--accent-soft);border-color:var(--accent-line)}
+.device .dico{width:30px;height:30px;border-radius:7px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font-size:15px;color:var(--accent)}
+.device .dname{font-weight:600;font-size:12.5px}
+.device .dsub{font-size:11px;color:var(--fg-3)}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 18px}
+.field label{display:block;font-size:11.5px;color:var(--fg-2);margin-bottom:4px}
+.field input,.field select{width:100%;height:30px;border:1px solid var(--line);border-radius:5px;padding:0 9px;font-size:12px;color:var(--fg);background:#fff}
+.field input:focus,.field select:focus{outline:none;border-color:var(--accent)}
+.field .req{color:var(--err)}
+.driver-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:9px;margin-top:6px}
+.driver{border:1px solid var(--line);border-radius:7px;padding:10px 11px;background:#fff;position:relative}
+.driver.installed{border-color:var(--accent-line);background:linear-gradient(180deg,#fff,var(--accent-soft))}
+.driver .dn{font-weight:600;font-size:12.5px;display:flex;align-items:center;gap:6px}
+.driver .dd{font-size:11px;color:var(--fg-3);margin:5px 0 9px;line-height:1.6}
+.driver .dbtn{height:23px;font-size:11px;padding:0 8px;border:1px solid var(--line);background:#fff;border-radius:4px;cursor:pointer}
+.driver.installed .dbtn{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ---------- 运行时引擎 ---------- */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.stat{padding:11px 14px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.stat .k{font-size:11px;color:var(--fg-3)}
+.stat .v{font-size:20px;font-weight:700;margin-top:3px}
+.stat .v small{font-size:11px;font-weight:400;color:var(--fg-3)}
+.formula{background:#12263A;color:#BFE4FF;border-radius:7px;padding:11px 14px;font-family:Consolas,monospace;font-size:12px;line-height:1.9}
+.formula b{color:#FFD479}
+.bind-line{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--fg-2);flex-wrap:wrap}
+.bind-node{background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);border-radius:5px;padding:2px 8px;font-size:11px}
+
+/* ---------- 版本 ---------- */
+.ver-layout{display:grid;grid-template-columns:300px 1fr;gap:14px}
+.timeline{padding:12px}
+.ver{display:flex;gap:10px;padding:10px 8px;border-radius:7px;cursor:pointer;border:1px solid transparent;position:relative}
+.ver:hover{background:var(--surface)}
+.ver.active{background:var(--accent-soft);border-color:var(--accent-line)}
+.ver .vline{width:10px;display:flex;flex-direction:column;align-items:center;flex:0 0 10px}
+.ver .vdot{width:9px;height:9px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:0 0 0 1.5px var(--accent-line);z-index:1}
+.ver .vstem{width:1.5px;background:var(--line);flex:1;margin-top:3px}
+.ver .vtitle{font-weight:600;font-size:12px}
+.ver .vmeta{font-size:10.5px;color:var(--fg-3);margin-top:2px}
+.diff{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.diff-col{border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.diff-col .dh{padding:7px 10px;background:var(--surface);font-size:11px;font-weight:600;border-bottom:1px solid var(--line)}
+.diff-col .db{padding:9px 11px;font-family:Consolas,monospace;font-size:11px;line-height:1.9}
+.add{color:var(--ok);background:var(--ok-bg)}
+.del{color:var(--err);background:var(--err-bg);text-decoration:line-through}
+
+/* ---------- 说明条 ---------- */
+.note{display:flex;gap:9px;align-items:flex-start;padding:9px 12px;background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:7px;font-size:11.5px;color:#275B8E;line-height:1.65;margin-bottom:12px}
+.note .ni{font-weight:700;white-space:nowrap}
+.note.warn{background:var(--warn-bg);border-color:#F2D9A8;color:#8A5B00}
+.badge-src{font-size:10px;color:var(--fg-3);background:#EEF2F6;border-radius:4px;padding:1px 6px;margin-left:6px}
+.toast{position:fixed;right:22px;bottom:22px;background:#26323B;color:#fff;padding:11px 16px;border-radius:7px;font-size:12px;box-shadow:0 8px 26px rgba(0,0,0,.22);opacity:0;transform:translateY(10px);transition:.22s;z-index:100;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+
+/* ---------- 图片布局（v3） ---------- */
+.layout{display:grid;grid-template-columns:186px 1fr 268px;gap:12px;min-height:560px}
+.lib2{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto}
+.lib2 h4{font-size:11.5px;color:var(--fg-3);text-transform:uppercase;letter-spacing:.6px;margin:2px 0 8px}
+.lib2 h4:not(:first-child){margin-top:16px}
+.hot-lib{display:flex;align-items:center;gap:8px;padding:8px 9px;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;cursor:grab;font-size:12px;background:#FAFCFE;user-select:none}
+.hot-lib:hover{border-color:var(--accent);background:#F0F7FF}
+.hot-lib .hi{width:24px;height:24px;border-radius:5px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.canvas-wrap{display:flex;flex-direction:column;gap:8px;min-width:0}
+.canvas-bar{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;flex-wrap:wrap}
+.canvas{position:relative;flex:1;min-height:430px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#EDF2F7;
+  background-image:linear-gradient(90deg,rgba(120,140,165,.07) 1px,transparent 1px),linear-gradient(rgba(120,140,165,.07) 1px,transparent 1px);
+  background-size:20px 20px}
+.canvas svg.bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hot{position:absolute;transform:translate(-50%,-50%);min-width:40px;min-height:26px;padding:4px 8px;border-radius:6px;border:1.5px solid var(--accent);
+  background:rgba(255,255,255,.94);color:var(--fg);font-size:11.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;
+  box-shadow:0 2px 7px rgba(20,50,90,.13);white-space:nowrap;user-select:none}
+.hot:hover{box-shadow:0 3px 12px rgba(20,50,90,.22)}
+.hot.sel{border-color:#E8663D;border-width:2px;box-shadow:0 0 0 3px rgba(232,102,61,.18)}
+.hot .bval{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.hot.lamp{border-radius:50%;min-width:30px;min-height:30px;width:30px;height:30px;padding:0;font-size:9px;flex-direction:column}
+.hot.btn{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+.hot.tag{background:#F4F8FC;border-style:dashed}
+.canvas.preview .hot{cursor:default}
+.canvas.preview .hot.sel{box-shadow:none;border-color:var(--accent)}
+.props2{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto}
+.props2 h4{font-size:12.5px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.f{margin-bottom:10px}
+.f label{display:block;font-size:11px;color:var(--fg-2);margin-bottom:4px}
+.f input,.f select{width:100%;height:30px;border:1px solid var(--line);border-radius:5px;padding:0 8px;font-size:12px;color:var(--fg);background:#fff}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hint2{font-size:11px;color:var(--fg-2);background:#F5F9FE;border:1px solid #D9E7F6;border-radius:6px;padding:9px 10px;line-height:1.7;margin-top:10px}
+.bg-thumb{height:74px;border:1px dashed var(--line);border-radius:6px;background:#F7FAFD;display:flex;align-items:center;justify-content:center;color:var(--fg-3);font-size:11px;overflow:hidden}
+.bg-thumb svg{width:100%;height:100%}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <div class="brand"><span class="logo">W</span> WhTechGP</div>
+    <div class="sep"></div>
+    <div class="page-title">点位 + 图片布局工作台 <span class="badge-src" style="color:rgba(255,255,255,.75);background:rgba(255,255,255,.16)">UI 原型 v4</span></div>
+    <div class="top-spacer"></div>
+    <div class="top-search">🔍 搜索点位 / 设备 / 画面</div>
+    <div class="top-chip" id="simTop" onclick="toggleSim()">🟢 仿真运行</div>
+    <div class="top-chip">🌐 简体中文 ▾</div>
+    <div class="top-chip"><span class="avatar">周</span> 管理员</div>
+  </header>
+
+  <div class="body">
+    <!-- 68px 导航轨 -->
+    <nav class="rail">
+      <div class="rail-item active" onclick="go('devices')"><div class="ico">🔌</div><div class="txt">设备驱动</div></div>
+      <div class="rail-item" onclick="go('points')"><div class="ico">🎯</div><div class="txt">点位变量</div></div>
+      <div class="rail-item" onclick="go('runtime')"><div class="ico">📈</div><div class="txt">运行引擎</div></div>
+      <div class="rail-item" onclick="go('layout')"><div class="ico">🖼</div><div class="txt">画面布局</div></div>
+      <div class="rail-item" onclick="go('versions')"><div class="ico">🕒</div><div class="txt">点位版本</div></div>
+      <div class="rail-item rail-bottom" onclick="toast('原型演示：设置')"><div class="ico">⚙</div><div class="txt">设置</div></div>
+    </nav>
+
+    <!-- 二级导航 -->
+    <aside class="subnav">
+      <h3 id="subTitle">设备与驱动</h3>
+      <div class="nav-group" id="subNav"></div>
+      <div class="hint">
+        <b>最终范围</b><br>
+        点位表照钻孔软件做 4 列；<br>
+        画面 = 客户底图 PNG + 坐标热点；<br>
+        地址语法只在驱动里定义一次。<br>
+        <span class="muted">（不做通用组态器）</span>
+      </div>
+    </aside>
+
+    <!-- 主内容 -->
+    <main class="main">
+      <div class="tabstrip">
+        <div class="tab active"><span>📋</span> 点位工作台 <span class="x">×</span></div>
+      </div>
+      <div class="content">
+
+        <!-- ============ 页面1：设备与驱动 ============ -->
+        <section class="page show" id="p-devices">
+          <div class="page-head">
+            <div>
+              <h1>设备与驱动库</h1>
+              <p>一个设备 = 一个通道实例（协议 + 连接参数）+ 一组点位。通道复用平台已有 IChannel 状态机/重连/心跳/粘包处理；协议以“驱动包”形式扩展，地址语法只在驱动里定义一次。</p>
+            </div>
+            <div class="toolbar">
+              <button class="btn" onclick="toast('导入设备配置（原型）')">📥 导入配置</button>
+              <button class="btn primary" onclick="toast('新增设备向导（原型）')">＋ 新增设备</button>
+            </div>
+          </div>
+          <div class="note"><span class="ni">提炼点</span><span>Everglow 的 S7Address.TryParse 是唯一地址语法定义、校验钩子由宿主注入；WhTechStack 的 PlcParamsCache 做 ByName / ByRegister 双向索引。这两条在平台层做成 <b>IPlcAddressParser</b> 驱动接口 + 点位缓存，插件只注册不重写。</span></div>
+
+          <div class="cols2">
+            <div class="card">
+              <div class="card-h">设备列表 <span class="tag info">4 台</span></div>
+              <div class="device-list" id="deviceList"></div>
+            </div>
+            <div>
+              <div class="card">
+                <div class="card-h"><span id="devTitle">① 1# 钻孔机 PLC</span><span><span class="tag ok"><span class="dot-live on"></span>在线</span> <button class="btn sm" onclick="toast('测试连接成功（原型）')">测试连接</button></span></div>
+                <div class="card-b">
+                  <div class="form-grid" id="devForm"></div>
+                  <div class="divider"></div>
+                  <div style="display:flex;justify-content:space-between;align-items:center">
+                    <div class="muted" style="font-size:11px">改动先暂存为草稿，点“保存全部”才写入工程包并留版本记录</div>
+                    <div class="toolbar"><button class="btn sm" onclick="toast('已还原（原型）')">还原</button><button class="btn sm primary" onclick="toast('设备配置已保存（原型）')">保存全部</button></div>
+                  </div>
+                </div>
+              </div>
+              <div class="card" style="margin-top:12px">
+                <div class="card-h">已安装驱动 <span class="muted" style="font-size:11px;font-weight:400">按协议包授权 · 点击卡片切换安装状态</span></div>
+                <div class="card-b"><div class="driver-grid" id="driverGrid"></div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 页面2：点位/变量配置 ============ -->
+        <section class="page" id="p-points">
+          <div class="page-head">
+            <div>
+              <h1>点位配置</h1>
+              <p>照钻孔软件的做法：<b>序号 / 参数名 / 设置值 / 说明</b> 四列，只有“设置值”可编辑，PLC 地址直接写在设置值里。参数名即符号名（如 <span class="mono">Drill1.SpindleTemp</span>），全工程唯一；画面热点、报警、历史都只认这个名字，改地址不用改代码。</p>
+            </div>
+            <div class="toolbar">
+              <button class="btn" onclick="toast('已按驱动语法校验全部地址（原型）')">✔ 校验地址</button>
+              <button class="btn" onclick="toast('导入（原型）')">📥 导入</button>
+              <button class="btn" onclick="toast('导出（原型）')">📤 导出</button>
+              <button class="btn primary" id="savePts" onclick="savePoints()">💾 保存 <span class="tag warn" id="dirtyCnt" style="display:none">0</span></button>
+            </div>
+          </div>
+          <div class="note" style="border-color:#B6D4F0;background:#F2F8FF"><span class="ni" style="background:var(--accent)">设计取舍</span><span>不展示类型 / 单位 / 量程 / 缩放 / 报警阈值等列——那是各设备插件自己的业务，放进来只会让现场配置表越来越臃肿。需要工程量换算的，交给运行时引擎按插件注册的规则处理；界面样式交给「画面布局」页的客户底图 + 热点。</span></div>
+
+          <div class="cols2">
+            <div class="card">
+              <div class="card-h">分组 <span class="muted" style="font-size:11px;font-weight:400">设备 → 分类</span></div>
+              <div class="device-list" id="pointGroups"></div>
+            </div>
+            <div>
+              <input class="inp" style="height:30px;border:1px solid var(--line);background:#fff;margin-bottom:9px;width:320px" placeholder="🔍 搜索参数名 / 设置值 / 说明…">
+              <div class="tbl-wrap">
+                <table id="pointTable">
+                  <thead><tr>
+                    <th style="width:44px">序号</th><th style="width:32%">参数名</th><th style="width:28%">设置值</th><th>说明</th>
+                  </tr></thead>
+                  <tbody id="pointRows"></tbody>
+                </table>
+              </div>
+              <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center" class="muted">
+                <span id="ptStat"></span>
+                <span>只有“设置值”列可编辑 · 黄色行 = 未保存改动</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 页面3：运行时变量引擎 ============ -->
+        <section class="page" id="p-runtime">
+          <div class="page-head">
+            <div>
+              <h1>运行时变量引擎</h1>
+              <p>把点位表变成“活”的数据：按周期批量采集 → 工程量换算 → 质量戳判定 → 广播给画面/报警/历史。仿真开关复用平台 SimulationService（单一状态源 + 审计 + 真实设备入口拒绝），不另起一套。</p>
+            </div>
+            <div class="toolbar">
+              <button class="btn" onclick="toast('变量快照已导出（原型）')">📸 快照</button>
+              <button class="btn primary" onclick="toggleSim()"><span id="simBtnTxt">▶ 开启仿真</span></button>
+            </div>
+          </div>
+          <div class="stat-row">
+            <div class="stat"><div class="k">变量总数</div><div class="v">128 <small>个</small></div></div>
+            <div class="stat"><div class="k">采集周期</div><div class="v">200 <small>ms / 批</small></div></div>
+            <div class="stat"><div class="k">数据源</div><div class="v" id="srcStat" style="font-size:15px;padding-top:5px">真实设备</div></div>
+            <div class="stat"><div class="k">质量戳异常</div><div class="v" style="color:var(--ok)">0 <small>个</small></div></div>
+          </div>
+          <div class="card" style="margin-bottom:12px">
+            <div class="card-h">换算规则 <span class="tag info">插件注册 · 不在点位表配置</span></div>
+            <div class="card-b">
+              <div class="formula">工程值 = <b>插件规则(原始值 × 缩放 + 偏移)</b>　　显示值 = 按「单位 + 小数位」格式化<br>
+              报警判定 = 工程值 与 <b>[报警下限, 报警上限]</b> 比较（含死区与延时，可配置）<br>
+              质量戳 = Good / Uncertain / Bad；Bad 时画面显示 <b>---</b> 并置灰，不显示旧值冒充实时值</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h">实时变量监视 <span class="muted" style="font-size:11px;font-weight:400">每 200ms 刷新 · 点击行查看绑定关系</span></div>
+            <div class="tbl-wrap">
+              <table>
+                <thead><tr><th>符号名</th><th>名称</th><th>原始值</th><th>工程值</th><th>单位</th><th>质量戳</th><th>时间戳</th><th>被绑定</th></tr></thead>
+                <tbody id="liveRows"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card" style="margin-top:12px">
+            <div class="card-h">绑定追踪 · <span class="mono" id="bindTarget">Drill1.SpindleTemp</span></div>
+            <div class="card-b"><div class="bind-line" id="bindLine"></div></div>
+          </div>
+        </section>
+
+        <!-- ============ 页面4：画面布局（PNG 背景 + 坐标热点） ============ -->
+        <section class="page" id="p-layout">
+          <div class="page-head">
+            <div>
+              <h1>画面布局（设备底图 + 点位热点）</h1>
+              <p>客户用任意工具画好<b>透明底 PNG 设备布局图</b>，导入后作为底层；平台上只叠加少量<b>热点元素</b>（数值 / 指示灯 / 按钮 / 标签），每个元素 = 类型 + 相对坐标(X,Y %) + 绑定点位。不提供绘图能力，画面设计责任交给最懂设备的人。</p>
+            </div>
+            <div class="toolbar">
+              <button class="btn sm" onclick="toast('已撤销（原型）')">↶ 撤销</button>
+              <button class="btn sm" onclick="toast('已重做（原型）')">↷ 重做</button>
+              <div class="sep-v"></div>
+              <button class="btn sm" onclick="toggleSnap()">⊞ 网格吸附 <span id="snapState">开</span></button>
+              <button class="btn sm" onclick="togglePreview()">▶ <span id="previewLabel">预览运行态</span></button>
+              <div class="sep-v"></div>
+              <button class="btn sm primary" onclick="toast('布局已保存为新草稿（原型）')">💾 保存草稿</button>
+            </div>
+          </div>
+
+          <div class="layout">
+            <div class="lib2">
+              <h4>背景底图</h4>
+              <div class="bg-thumb" id="bgThumb"></div>
+              <button class="btn sm" style="width:100%;margin-top:8px" onclick="importBg()">📥 导入透明底 PNG</button>
+              <div class="hint2">底图由客户提供（CAD / PPT / PS 导出均可）。透明区域透出画布网格，方便叠放状态灯。</div>
+
+              <h4>热点元素</h4>
+              <div class="hot-lib" onclick="addHot('数值显示')"><span class="hi">123</span>数值显示</div>
+              <div class="hot-lib" onclick="addHot('状态指示灯')"><span class="hi">●</span>状态指示灯</div>
+              <div class="hot-lib" onclick="addHot('按钮')"><span class="hi">▭</span>按钮（发指令）</div>
+              <div class="hot-lib" onclick="addHot('文本标签')"><span class="hi">T</span>文本标签</div>
+              <div class="hint2">点击即添加到画布中央，再拖动定位。<b>类型走注册表</b>，新增类型 = 注册一个渲染器，不改本页代码。</div>
+            </div>
+
+            <div class="canvas-wrap">
+              <div class="canvas-bar">
+                <span class="muted" style="font-size:11px">画面：</span>
+                <select class="inp" style="width:180px"><option>1# 钻孔机 · 监控主页</option><option>产线总览</option></select>
+                <span class="tag ok" id="bgName">layout_drill1.png · 1920×1080</span>
+                <div class="top-spacer"></div>
+                <span class="muted" style="font-size:11px">拖动热点调整位置 · 坐标按 % 存储，换分辨率不跑偏</span>
+                <button class="btn sm" onclick="clearHots()">清空热点</button>
+              </div>
+              <div class="canvas" id="canvas"></div>
+            </div>
+
+            <div class="props2" id="hotProps">
+              <h4>热点属性 <span class="tag gray">未选中</span></h4>
+              <div class="muted" style="font-size:11.5px;line-height:1.9">点击画布上的热点编辑属性。<br><br>· 名称 / 类型<br>· 坐标 X / Y（%）<br>· 绑定点位（从点位表选）<br>· 显示格式 / 小数位<br>· 点击行为（只用于按钮）</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 页面5：组态版本 ============ -->
+        <section class="page" id="p-versions">
+          <div class="page-head">
+            <div>
+              <h1>点位配置与版本</h1>
+              <p>工程包 = 设备配置 + 点位表 + 画面底图(PNG) + 热点布局 + 权限 + 报表模板，一个目录导入即跑。界面业务控件仍由插件 XAML 实现。草稿/发布/回滚三段状态，已发布版本不可修改只能追加；发布记录写入审计。</p>
+            </div>
+            <div class="toolbar">
+              <button class="btn" onclick="toast('工程包已导出（原型）')">📦 导出工程包</button>
+              <button class="btn" onclick="toast('工程包导入向导（原型）')">📥 导入工程包</button>
+              <button class="btn primary" onclick="toast('已创建新版本（原型）')">＋ 新建版本</button>
+            </div>
+          </div>
+          <div class="ver-layout">
+            <div class="card timeline">
+              <div class="card-h" style="margin:-12px -12px 10px">版本时间线 <span class="tag ok">v1.4 已发布</span></div>
+              <div id="verList"></div>
+            </div>
+            <div class="card">
+              <div class="card-h"><span id="verTitle">v1.4 · 发布</span><span class="toolbar"><button class="btn sm" onclick="toast('对比视图（原型）')">⇄ 对比</button><button class="btn sm" onclick="toast('已回滚（原型）')">↩ 回滚到此版</button><button class="btn sm primary" onclick="toast('已导出（原型）')">📦 导出</button></span></div>
+              <div class="card-b">
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px">
+                  <div class="stat"><div class="k">提交人</div><div class="v" style="font-size:13px;padding-top:4px">周福萍</div></div>
+                  <div class="stat"><div class="k">时间</div><div class="v" style="font-size:13px;padding-top:4px">2026-11-27 10:42</div></div>
+                  <div class="stat"><div class="k">文件校验</div><div class="v" style="font-size:13px;padding-top:4px;color:var(--ok)">SHA256 通过</div></div>
+                </div>
+                <div class="muted" style="font-size:11.5px;margin-bottom:6px">变更摘要：新增 2 个点位、调整 1 处量程与报警阈值、修正 1 个地址</div>
+                <div class="diff">
+                  <div class="diff-col"><div class="dh">v1.3（上一版）</div><div class="db" id="diffOld"></div></div>
+                  <div class="diff-col"><div class="dh">v1.4（当前）</div><div class="db" id="diffNew"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== 数据 ===================== */
+const devices = [
+  {n:'1# 钻孔机 PLC', t:'西门子 S7-1500', proto:'S7', ip:'192.168.1.11', port:'102', rack:'0', slot:'1', on:true},
+  {n:'2# 钻孔机 PLC', t:'西门子 S7-1200', proto:'S7', ip:'192.168.1.12', port:'102', rack:'0', slot:'1', on:true},
+  {n:'扫码枪控制器', t:'TCP 条码服务', proto:'TCP', ip:'192.168.1.30', port:'2003', on:true},
+  {n:'上料辊筒 PLC', t:'Modbus TCP', proto:'Modbus TCP', ip:'192.168.1.20', port:'502', on:false}
+];
+const drivers = [
+  {n:'S7 Siemens', d:'1200/1500/300/400/200SMART · DB/M/I/Q', on:true},
+  {n:'Modbus TCP', d:'标准寄存器读写 · 批量读', on:true},
+  {n:'Modbus RTU', d:'串口 RS485 · CRC 校验', on:false},
+  {n:'TCP 通用', d:'自定义帧 · 粘包匹配', on:true},
+  {n:'串口通用', d:'RS232/485 · 波特率可配', on:true},
+  {n:'OPC UA', d:'节点浏览 · 订阅', on:false},
+  {n:'信捷 XDH', d:'HD 区 · LREAL/Int16', on:false},
+  {n:'汇川 / 欧姆龙', d:'寄存器映射', on:false}
+];
+/* 每行 = 15 个数据字段（对应表头除“序”外的 15 列）+ 第 16 位 dirty 标记 */
+let points = [
+  ['Drill1.SpindleTemp','主轴温度 · 量程 0~120°C','DB10.DBW146',false],
+  ['Drill1.SpindleSpeed','主轴转速','DB10.DBW148',false],
+  ['Drill1.FeedRate','进给速度','DB10.DBW150',false],
+  ['Drill1.PanelWidth','板件宽度 · 缩放 0.1','DB10.DBW154',false],
+  ['Drill1.AlarmCode','报警字','DB10.DBW160',false],
+  ['Roller1.PhotoIn','进料光电','00001',false],
+  ['Roller1.Frequency','辊筒频率 · 缩放 0.01','40010',false],
+  ['Scanner1.Barcode','扫码结果','Frame.Barcode',false],
+  ['Line1.OEE','设备稼动率','计算',false]
+];
+const groups = [
+  {n:'全部变量', c:128}, {n:'1# 钻孔机', c:36}, {n:'2# 钻孔机', c:36},
+  {n:'扫码枪', c:8}, {n:'上料辊筒', c:22}, {n:'产线汇总', c:26}
+];
+const liveData = [
+  ['Drill1.SpindleTemp','主轴温度',623,62.3,'°C','Good'],
+  ['Drill1.SpindleSpeed','主轴转速',18000,18000,'rpm','Good'],
+  ['Drill1.FeedRate','进给速度',128,128.0,'mm/s','Good'],
+  ['Drill1.PanelWidth','板件宽度',12200,1220.0,'mm','Good'],
+  ['Drill1.AlarmCode','报警字',0,0,'—','Good'],
+  ['Roller1.PhotoIn','进料光电',1,1,'—','Uncertain'],
+  ['Roller1.Frequency','辊筒频率',3200,32.0,'Hz','Good'],
+  ['Scanner1.Barcode','扫码结果','—','P20261127-0038','—','Good']
+];
+const versions = [
+  {v:'v1.4', s:'发布', t:'2026-11-27 10:42', by:'周福萍', d:'新增 2 点 · 绑定调整'},
+  {v:'v1.3', s:'发布', t:'2026-11-26 17:20', by:'周福萍', d:'报警阈值调整'},
+  {v:'v1.2', s:'发布', t:'2026-11-25 09:15', by:'李工', d:'新增辊筒画面'},
+  {v:'v1.1', s:'草稿', t:'2026-11-24 14:03', by:'周福萍', d:'初版点位导入'},
+  {v:'v1.0', s:'发布', t:'2026-11-23 11:30', by:'周福萍', d:'项目初始化'}
+];
+const subnavs = {
+  devices:['设备列表与通道','协议驱动库','连接参数','地址语法校验'],
+  points:['点位变量表','取值范围与工程单位','导入 / 导出','地址批量校验'],
+  runtime:['实时变量监视','换算规则(插件注册)','绑定追踪','质量戳与仿真'],
+  layout:['背景底图导入','热点元素库','坐标与吸附','属性与绑定','运行态预览'],
+  versions:['点位版本时间线','点位表对比','发布 / 回滚','工程包导入导出']
+};
+
+/* ===================== 渲染 ===================== */
+function renderDevices(){
+  document.getElementById('deviceList').innerHTML = devices.map((d,i)=>
+    `<div class="device ${i===0?'active':''}" onclick="pickDevice(${i})">
+      <div class="dico">${d.proto==='S7'?'🏭':d.proto==='Modbus TCP'?'🔌':'📡'}</div>
+      <div><div class="dname">${d.n}</div><div class="dsub">${d.t} · ${d.ip}</div></div>
+    </div>`).join('');
+  document.getElementById('driverGrid').innerHTML = drivers.map((d,i)=>
+    `<div class="driver ${d.on?'installed':''}" onclick="toggleDriver(${i})">
+      <div class="dn">${d.on?'✅':'⬜'} ${d.n}</div><div class="dd">${d.d}</div>
+      <button class="dbtn">${d.on?'已安装 · 点击卸载':'安装驱动'}</button>
+    </div>`).join('');
+  pickDevice(0);
+}
+function pickDevice(i){
+  document.querySelectorAll('.device').forEach((e,k)=>e.classList.toggle('active',k===i));
+  const d=devices[i]; document.getElementById('devTitle').textContent='① '+d.n;
+  const f=[['协议',d.proto,0],['IP 地址',d.ip,0],['端口',d.port,0],['机架 / 槽位',d.rack+' / '+d.slot,0],
+           ['连接超时 (ms)','3000',0],['重连策略','指数退避 1s→30s',0],['心跳间隔 (ms)','5000',0],['采集方式','批量读 · 200ms',0]];
+  document.getElementById('devForm').innerHTML=f.map(x=>
+    `<div class="field"><label>${x[0]} ${x[2]?'<span class="req">*</span>':''}</label><input value="${x[1]}"></div>`).join('');
+}
+function toggleDriver(i){drivers[i].on=!drivers[i].on;renderDevices();toast(drivers[i].on?'已安装 '+drivers[i].n:'已卸载 '+drivers[i].n)}
+
+let selectedGroup=0;
+function renderPointGroups(){
+  document.getElementById('pointGroups').innerHTML=groups.map((g,i)=>
+    `<div class="device ${i===selectedGroup?'active':''}" onclick="selGroup(${i})">
+      <div class="dico" style="font-size:13px">${i===0?'▦':'◈'}</div>
+      <div style="flex:1"><div class="dname">${g.n}</div></div><span class="tag gray">${g.c}</span>
+    </div>`).join('');
+}
+function selGroup(i){selectedGroup=i;renderPointGroups()}
+function renderPoints(){
+  document.getElementById('pointRows').innerHTML=points.map((p,i)=>
+    `<tr class="${p[3]?'dirty':''}" onclick="selPt(this)">`+
+    `<td>${i+1}</td>`+
+    `<td class="mono">${esc(p[0])}</td>`+
+    `<td><input class="inp" value="${esc(p[2])}" onchange="ptEdit(${i},this.value)"></td>`+
+    `<td>${esc(p[1])}</td></tr>`).join('');
+  document.getElementById('ptStat').textContent=`共 ${points.length} 行 · 修改设置值后点“保存”提交`;
+  updDirty();
+}
+function selPt(row){document.querySelectorAll('#pointTable tr').forEach(r=>r.classList.remove('sel'));row.classList.add('sel')}
+function ptEdit(i,v){points[i][2]=v;points[i][3]=true;renderPoints();toast('已标记改动，点“保存”提交')}
+function updDirty(){
+  const c=points.filter(p=>p[3]).length, el=document.getElementById('dirtyCnt');
+  el.style.display=c?'inline-block':'none';el.textContent=c;
+}
+function savePoints(){points.forEach(p=>p[3]=false);renderPoints();toast('点位配置已保存 · 已生成版本草稿')}
+
+function renderLive(){
+  document.getElementById('liveRows').innerHTML=liveData.map((r,i)=>
+    `<tr onclick="selLive(${i})" style="cursor:pointer">
+      <td class="mono">${r[0]}</td><td>${r[1]}</td><td class="mono">${r[2]}</td>
+      <td class="mono" style="color:var(--accent);font-weight:700">${r[3]}</td><td>${r[4]}</td>
+      <td><span class="tag ${r[5]==='Good'?'ok':'warn'}">${r[5]}</span></td>
+      <td class="mono muted">10:42:0${i%6}.${(i*137)%1000}</td><td><span class="tag info">${2+(i%4)} 处</span></td></tr>`).join('');
+}
+function selLive(i){
+  document.getElementById('bindTarget').textContent=liveData[i][0];
+  document.getElementById('bindLine').innerHTML=
+    `<span class="bind-node">点位表 · ${liveData[i][0]}</span>→`+
+    `<span class="bind-node">变量引擎 · 工程值 ${liveData[i][3]}${liveData[i][4]}</span>→`+
+    `<span class="bind-node">画面 1# 钻孔机 · 监控主页</span>→`+
+    `<span class="bind-node">报警规则 · 上限 85°C</span>→`+
+    `<span class="bind-node">历史采集 · 200ms</span>`;
+}
+let sim=false;
+function toggleSim(){
+  sim=!sim;
+  document.getElementById('simTop').textContent=sim?'🟡 仿真运行':'🟢 仿真运行';
+  document.getElementById('simBtnTxt').textContent=sim?'■ 关闭仿真':'▶ 开启仿真';
+  document.getElementById('srcStat').textContent=sim?'仿真数据源':'真实设备';
+  document.getElementById('srcStat').style.color=sim?'var(--warn)':'var(--fg)';
+  toast(sim?'已进入仿真：真实设备连接被拒绝，画面取仿真值':'已退出仿真：恢复真实设备');
+}
+
+function renderVersions(){
+  document.getElementById('verList').innerHTML=versions.map((v,i)=>
+    `<div class="ver ${i===0?'active':''}" onclick="selVer(${i})">
+      <div class="vline"><span class="vdot"></span><span class="vstem"></span></div>
+      <div><div class="vtitle">${v.v} <span class="tag ${v.s==='发布'?'ok':'gray'}">${v.s}</span></div>
+      <div class="vmeta">${v.t} · ${v.by}<br>${v.d}</div></div></div>`).join('');
+  document.getElementById('diffOld').innerHTML=
+    `Drill1.SpindleTemp · 报警上限 = 80<br>Drill1.FeedRate · 缩放系数 = 1<br><span class="del">Roller1.Frequency · 未绑定画面</span><br>画面元素数 = 23`;
+  document.getElementById('diffNew').innerHTML=
+    `Drill1.SpindleTemp · 报警上限 = 85<br>Drill1.FeedRate · 缩放系数 = 1<br><span class="add">Roller1.Frequency · 绑定「频率显示」</span><br><span class="add">新增点位 Drill1.PanelWidth</span><br>画面元素数 = 25`;
+}
+function selVer(i){
+  document.querySelectorAll('.ver').forEach((e,k)=>e.classList.toggle('active',k===i));
+  document.getElementById('verTitle').textContent=versions[i].v+' · '+versions[i].s;
+}
+
+
+/* ===================== 画面布局（PNG 背景 + 热点） ===================== */
+let hots=[], selHotId=null, snap=true, preview=false, hotSeq=0;
+const bgSvg = `<svg viewBox="0 0 800 460" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+  <g fill="none" stroke="#9FB0C4" stroke-width="2" opacity=".85">
+    <rect x="60" y="60" width="180" height="130" rx="8" fill="#E6EDF5"/>
+    <rect x="310" y="60" width="180" height="130" rx="8" fill="#E6EDF5"/>
+    <rect x="560" y="60" width="180" height="130" rx="8" fill="#E6EDF5"/>
+    <rect x="60" y="280" width="150" height="120" rx="8" fill="#E9F0F7"/>
+    <rect x="300" y="300" width="200" height="80" rx="6" fill="#EEF3F8"/>
+    <rect x="590" y="280" width="150" height="120" rx="8" fill="#E9F0F7"/>
+  </g>
+  <g fill="#6C8199" font-family="sans-serif" font-size="14" text-anchor="middle">
+    <text x="150" y="132">1# 钻孔机</text><text x="400" y="132">2# 钻孔机</text><text x="650" y="132">3# 钻孔机</text>
+    <text x="135" y="346">上料辊筒</text><text x="400" y="346">输送线 / 扫码</text><text x="665" y="346">下料辊筒</text>
+  </g>
+  <g stroke="#B8C6D6" stroke-width="8" stroke-linecap="round" opacity=".7">
+    <line x1="240" y1="340" x2="300" y2="340"/><line x1="500" y1="340" x2="590" y2="340"/>
+  </g>
+</svg>`;
+
+function initLayout(){
+  document.getElementById('bgThumb').innerHTML=bgSvg;
+  hots=[
+    {id:++hotSeq,type:'数值显示',name:'主轴温度',x:19,y:20,bind:'Drill1.SpindleTemp',fmt:'0.0',act:''},
+    {id:++hotSeq,type:'状态指示灯',name:'运行指示',x:30,y:20,bind:'Drill1.AlarmCode',fmt:'',act:''},
+    {id:++hotSeq,type:'数值显示',name:'主轴转速',x:51,y:20,bind:'Drill1.SpindleSpeed',fmt:'0',act:''},
+    {id:++hotSeq,type:'按钮',name:'启动',x:81,y:20,bind:'Drill1.StartCmd',fmt:'',act:'写入 1'},
+    {id:++hotSeq,type:'文本标签',name:'扫码结果',x:50,y:74,bind:'Scanner1.Barcode',fmt:'',act:''},
+    {id:++hotSeq,type:'数值显示',name:'辊筒频率',x:83,y:74,bind:'Roller1.Frequency',fmt:'0.00',act:''}
+  ];
+  renderLayout();
+  const c=document.getElementById('canvas');
+  c.onmousemove=dragHot; window.onmouseup=endDrag;
+}
+function hotValue(h){
+  const map={'Drill1.SpindleTemp':'63.4','Drill1.AlarmCode':'0','Drill1.SpindleSpeed':'18200','Drill1.StartCmd':'—','Scanner1.Barcode':'PH-26011-A','Roller1.Frequency':'32.50'};
+  return map[h.bind]??'---';
+}
+function renderLayout(){
+  const c=document.getElementById('canvas');
+  c.classList.toggle('preview',preview);
+  c.innerHTML=bgSvg+hots.map(h=>{
+    const cls='hot'+(h.type==='状态指示灯'?' lamp':h.type==='按钮'?' btn':h.type==='文本标签'?' tag':'');
+    const inner=preview
+      ? (h.type==='状态指示灯'?`<span style="font-size:9px">${esc(h.name)}</span>`:`<span>${esc(h.name)} <b class="bval">${esc(hotValue(h))}</b></span>`)
+      : `<span>${esc(h.name)}</span><span class="muted" style="font-size:9px">${esc(h.bind.split('.').pop())}</span>`;
+    return `<div class="${cls} ${h.id===selHotId?'sel':''}" style="left:${h.x}%;top:${h.y}%" data-id="${h.id}"
+      onmousedown="startDrag(event,${h.id})">${inner}</div>`;
+  }).join('');
+  renderHotProps();
+}
+function esc(t){return String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function renderHotProps(){
+  const el=document.getElementById('hotProps');
+  const h=hots.find(x=>x.id===selHotId);
+  if(!h){el.innerHTML='<h4>热点属性 <span class="tag gray">未选中</span></h4><div class="muted" style="font-size:11.5px;line-height:1.9">点击画布上的热点编辑属性。<br><br>· 名称 / 类型<br>· 坐标 X / Y（%）<br>· 绑定点位（从点位表选）<br>· 显示格式 / 小数位<br>· 点击行为（只用于按钮）</div>';return}
+  const opts=points.map(p=>`<option value="${esc(p[0])}" ${p[0]===h.bind?'selected':''}>${esc(p[0])} · ${esc(p[1])}</option>`).join('');
+  el.innerHTML=`<h4>热点属性 <span class="tag">${esc(h.type)}</span></h4>
+    <div class="f"><label>名称</label><input value="${esc(h.name)}" onchange="hotSet(${h.id},'name',this.value)"></div>
+    <div class="f2">
+      <div class="f"><label>X（%）</label><input type="number" step="0.5" value="${h.x}" onchange="hotSet(${h.id},'x',+this.value)"></div>
+      <div class="f"><label>Y（%）</label><input type="number" step="0.5" value="${h.y}" onchange="hotSet(${h.id},'y',+this.value)"></div>
+    </div>
+    <div class="f"><label>绑定点位（来自点位表）</label><select onchange="hotSet(${h.id},'bind',this.value)">${opts}</select></div>
+    <div class="f2">
+      <div class="f"><label>显示格式</label><input value="${esc(h.fmt)}" onchange="hotSet(${h.id},'fmt',this.value)"></div>
+      <div class="f"><label>点击行为</label><input value="${esc(h.act)}" onchange="hotSet(${h.id},'act',this.value)" placeholder="按钮专用"></div>
+    </div>
+    <div class="hint2">坐标按 <b>百分比</b> 存储，底图换分辨率后热点位置不跑偏。点位绑定只写符号名，地址/量程变更自动生效。</div>
+    <button class="btn sm" style="width:100%;margin-top:10px;color:#C0453B" onclick="delHot(${h.id})">🗑 删除此热点</button>`;
+}
+function hotSet(id,k,v){const h=hots.find(x=>x.id===id);if(!h)return;h[k]=v;renderLayout();toast('已修改 · 保存草稿后进入版本')}
+function addHot(type){
+  const h={id:++hotSeq,type,name:'新建'+type,x:50,y:48,bind:points[0][0],fmt:'',act:''};
+  hots.push(h);selHotId=h.id;renderLayout();toast('已添加热点，拖动定位后在右侧绑定点位');
+}
+function delHot(id){hots=hots.filter(x=>x.id!==id);selHotId=null;renderLayout();toast('已删除热点（原型）')}
+function clearHots(){hots=[];selHotId=null;renderLayout();toast('热点已清空（原型）')}
+function selHot(id){selHotId=id;renderLayout()}
+function startDrag(e,id){if(preview)return;e.preventDefault();const h=hots.find(x=>x.id===id);selHotId=id;drag={id,ox:e.clientX,oy:e.clientY,hx:h.x,hy:h.y};renderLayout()}
+let drag=null;
+function dragHot(e){
+  if(!drag||!drag.id)return;
+  const c=document.getElementById('canvas'),r=c.getBoundingClientRect();
+  let nx=drag.hx+(e.clientX-drag.ox)/r.width*100, ny=drag.hy+(e.clientY-drag.oy)/r.height*100;
+  const h=hots.find(x=>x.id===drag.id);
+  h.x=snap?Math.round(nx*2)/2:Math.round(nx*10)/10;
+  h.y=snap?Math.round(ny*2)/2:Math.round(ny*10)/10;
+  const el=c.querySelector('[data-id="'+h.id+'"]');if(el){el.style.left=h.x+'%';el.style.top=h.y+'%'}
+  renderHotProps();
+}
+function endDrag(){drag=null}
+function toggleSnap(){snap=!snap;document.getElementById('snapState').textContent=snap?'开':'关';toast('网格吸附已'+(snap?'开启（0.5% 步进）':'关闭'))}
+function togglePreview(){preview=!preview;document.getElementById('previewLabel').textContent=preview?'返回设计态':'预览运行态';renderLayout();toast(preview?'运行态：热点显示点位实时值':'已返回设计态')}
+function importBg(){toast('已导入透明底 PNG（原型）· 底图随工程包版本化');document.getElementById('bgName').textContent='customer_layout.png · 已导入'}
+
+/* ===================== 导航 / 工具 ===================== */
+
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));
+  document.getElementById('p-'+id).classList.add('show');
+  document.querySelectorAll('.rail-item').forEach(r=>r.classList.remove('active'));
+  const map={devices:0,points:1,runtime:2,layout:3,versions:4};
+  document.querySelectorAll('.rail-item')[map[id]]?.classList.add('active');
+  const titles={devices:'设备与驱动',points:'点位与变量',runtime:'运行时引擎',layout:'画面布局',versions:'点位版本'};
+  document.getElementById('subTitle').textContent=titles[id];
+  document.getElementById('subNav').innerHTML=subnavs[id].map((n,i)=>
+    `<div class="nav-item ${i===0?'active':''}" onclick="this.parentNode.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));this.classList.add('active')"><span class="dot"></span>${n}</div>`).join('');
+}
+let toastTimer=null;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2100)}
+
+/* 启动 */
+renderDevices();renderPointGroups();renderPoints();renderLive();renderVersions();selLive(0);initLayout();go('devices');
+</script>
+</body>
+</html>

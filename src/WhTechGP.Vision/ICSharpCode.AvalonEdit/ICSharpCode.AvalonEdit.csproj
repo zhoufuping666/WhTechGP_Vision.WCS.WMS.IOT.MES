@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyName>ICSharpCode.AvalonEdit</AssemblyName>
+    <RootNamespace>ICSharpCode.AvalonEdit</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <NoWarn>CS0618;CS8632;CS0168;CS0219;CA1416</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 内置语法定义：Resources.OpenStream 按完整逻辑名加载，必须是嵌入资源 -->
+    <EmbeddedResource Include="Highlighting\Resources\*.xshd" />
+    <EmbeddedResource Include="Highlighting\Resources\*.xsd" />
+    <!-- themes/generic.xaml 用 /ICSharpCode.AvalonEdit;component/themes/RightArrow.cur 引用光标 -->
+    <Resource Include="themes\RightArrow.cur" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="ICSharpCode.NRefactory">
+      <HintPath>..\libs\ICSharpCode.NRefactory.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="ICSharpCode.NRefactory.CSharp">
+      <HintPath>..\libs\ICSharpCode.NRefactory.CSharp.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="ICSharpCode.NRefactory.Xml">
+      <HintPath>..\libs\ICSharpCode.NRefactory.Xml.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Mono.Cecil">
+      <HintPath>..\libs\Mono.Cecil.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

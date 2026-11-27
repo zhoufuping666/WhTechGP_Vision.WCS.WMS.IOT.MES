@@ -1,0 +1,26 @@
+﻿{
+  "tag": "10_calibration_circle_plate_01",
+  "vm": "10_calibration_circle_plate_01.vm",
+  "image": "circle_plate_01.png",
+  "modules": [
+    {"name": "采集图像", "status": "OK", "elapsedMs": "644", "type": "Plugin.GrabImage.ViewModels.GrabImageViewModel"},
+    {"name": "模板匹配", "status": "OK", "elapsedMs": "81", "type": "Plugin.Matching.ViewModels.MatchingViewModel"}
+  ],
+  "outputs": {
+    "采集图像": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "644", "type": "int", "note": ""},
+      "图像": {"value": "<VM.OpenCv.Config.RImage>", "type": "CvImage", "note": ""}
+    },
+    "模板匹配": {
+      "状态": {"value": "True", "type": "bool", "note": ""},
+      "时间": {"value": "81", "type": "int", "note": ""},
+      "X": {"value": "238.4253", "type": "double", "note": ""},
+      "Y": {"value": "226.6299", "type": "double", "note": ""},
+      "Deg": {"value": "0", "type": "double", "note": ""},
+      "分数": {"value": "0.6809", "type": "double", "note": ""}
+    }
+  },
+  "globals": {
+  }
+}
