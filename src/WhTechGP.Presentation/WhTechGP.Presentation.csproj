@@ -31,6 +31,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\WhTechGP.Core\WhTechGP.Core.csproj" />
     <ProjectReference Include="..\WhTechGP.Domain\WhTechGP.Domain.csproj" />
     <ProjectReference Include="..\WhTechGP.Infrastructure\WhTechGP.Infrastructure.csproj" />
     <ProjectReference Include="..\WhTechGP.Application\WhTechGP.Application.csproj" />

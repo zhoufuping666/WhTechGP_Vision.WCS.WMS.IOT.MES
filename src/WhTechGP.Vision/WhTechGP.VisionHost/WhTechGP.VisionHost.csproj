@@ -46,6 +46,7 @@
     <ProjectReference Include="..\ICSharpCode.AvalonEdit\ICSharpCode.AvalonEdit.csproj" />
     <ProjectReference Include="..\ICSharpCode.CodeCompletion\ICSharpCode.CodeCompletion.csproj" />
     <!-- WhTechGP 平台接入：IPlugin/IMenuContributor/IMenuActionRegistry/DockPaneDefinition/平台服务 -->
+    <ProjectReference Include="..\..\..\src\WhTechGP.Core\WhTechGP.Core.csproj" />
     <ProjectReference Include="..\..\..\src\WhTechGP.Application\WhTechGP.Application.csproj" />
     <ProjectReference Include="..\..\..\src\WhTechGP.Docking\WhTechGP.Docking.csproj" />
   </ItemGroup>

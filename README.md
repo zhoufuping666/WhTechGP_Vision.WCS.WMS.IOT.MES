@@ -4,6 +4,13 @@
 > 提供插件隔离加载、停靠布局、事件总线、多数据库方言、多语言/主题、权限与工业通讯等平台级能力，
 > 让你专注写业务插件，而不是每次从零搭建框架。
 
+## 15 天免费试用版（2026-11-28）
+
+- 下载：[WhTechGP_Trial15_20261128.zip](release/WhTechGP_Trial15_20261128.zip)（92.6 MB，SHA-256 `c4da63e640d01fc676038fd0ffc8de8045f27303e2b03e961f4865fae42fbb85`）
+- 首次启动起 15 天免费试用；84 个自有 DLL/EXE 全部经 .NET Reactor 加固。
+- 功能说明与截图：[软件功能说明与推广手册.md](gitee-showcase/软件功能说明与推广手册.md)；发布与验证数据：[RELEASE_NOTES_15d.md](release/RELEASE_NOTES_15d.md)；试用条款：[TRIAL_LICENSE.md](TRIAL_LICENSE.md)。
+- 默认账号 `admin` / `admin123`；到期后在授权窗口复制机器码联系 948478835@qq.com 解锁。
+
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 

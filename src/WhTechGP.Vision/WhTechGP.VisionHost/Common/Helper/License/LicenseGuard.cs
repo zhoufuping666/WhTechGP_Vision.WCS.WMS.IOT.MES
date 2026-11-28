@@ -1,5 +1,6 @@
 using System;
 using System.Windows.Threading;
+using WhTechGP.Core.Licensing;
 using VM.Start.Common.Enums;
 using VM.Start.Common.Provide;
 using VM.Start.Common.RightControl;
@@ -19,6 +20,9 @@ namespace VM.Start.Common.Helper
         public static string Mode { get; private set; } = "None";
         public static string DenyReason { get; private set; } = string.Empty;
 
+        /// <summary>试用模式下的剩余天数；正式授权返回 0。</summary>
+        public static int TrialDaysLeft { get; private set; }
+
         static LicenseGuard()
         {
             Refresh();
@@ -33,6 +37,28 @@ namespace VM.Start.Common.Helper
             {
                 IsActivated = true;
                 Mode = "Signed:" + payload.Customer;
+                TrialDaysLeft = 0;
+                DenyReason = string.Empty;
+                return;
+            }
+
+            // 下载安装日起 15 天免费试用：由 WhTechGP.Core 统一判定，
+            // 平台登录闸门与视觉流程闸门共用同一份安装锚点，避免两处口径走散。
+            var trial = TrialLicense.Check();
+            if (trial.Status == TrialStatus.Active)
+            {
+                IsActivated = true;
+                Mode = "Trial";
+                TrialDaysLeft = trial.DaysLeft;
+                DenyReason = string.Empty;
+                return;
+            }
+            if (trial.Status == TrialStatus.Licensed)
+            {
+                // 平台已识别到有效令牌，但令牌细节由 LicenseToken 给出更精确的模式名
+                IsActivated = true;
+                Mode = "Signed:" + trial.Customer;
+                TrialDaysLeft = 0;
                 DenyReason = string.Empty;
                 return;
             }
@@ -42,7 +68,9 @@ namespace VM.Start.Common.Helper
 
             IsActivated = false;
             Mode = "None";
-            DenyReason = string.IsNullOrWhiteSpace(error) ? "未检测到有效授权。" : error;
+            DenyReason = string.IsNullOrWhiteSpace(trial.Reason)
+                ? (string.IsNullOrWhiteSpace(error) ? "未检测到有效授权。" : error)
+                : trial.Reason;
         }
 
         public static void MarkLegacyActivated()

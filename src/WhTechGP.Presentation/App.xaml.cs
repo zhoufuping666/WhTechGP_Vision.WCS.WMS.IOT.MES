@@ -17,6 +17,7 @@ using WhTechGP.Application.Plugins;
 using WhTechGP.Application.Services;
 using WhTechGP.Application.ViewModels;
 using WhTechGP.Core;
+using WhTechGP.Core.Licensing;
 using WhTechGP.Core.Localization;
 using WhTechGP.Docking.ViewModels;
 using WhTechGP.Infrastructure;
@@ -142,6 +143,11 @@ public partial class App : System.Windows.Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        // 视觉子系统按「当前目录\ConfigFile」读写配置。发布形态是解压目录直接运行，
+        // 这里把当前目录钉到 EXE 所在目录，避免从其它目录启动时授权锚点写到两个地方。
+        try { Directory.SetCurrentDirectory(AppContext.BaseDirectory); } catch { }
+
         _selfCheck = e.Args.Any(a => string.Equals(a, "--selfcheck", StringComparison.OrdinalIgnoreCase));
         _autoLogin = e.Args.Any(a => string.Equals(a, "--autologin", StringComparison.OrdinalIgnoreCase));
         _shotUi = e.Args.Any(a => string.Equals(a, "--shot-ui", StringComparison.OrdinalIgnoreCase));
@@ -185,6 +191,38 @@ public partial class App : System.Windows.Application
         });
 
         _logger = _loggerFactory.CreateLogger<App>();
+
+        // 3.5 15 天试用闸门：在插件加载和登录窗口之前判定，
+        //     到期后必须输入正式授权码才能进入软件。无人值守自检/出图模式不受限。
+        if (!_selfCheck && !_shotUi && !_shotShell && !_dumpMenus && !_clickNav)
+        {
+            var previousShutdownMode = ShutdownMode;
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            var trial = TrialLicense.Check();
+            _logger.LogInformation("授权状态：{Status}，剩余 {Days} 天，机器码 {Machine}",
+                trial.Status, trial.DaysLeft, trial.MachineCode);
+
+            if (trial.Status == TrialStatus.Expired)
+            {
+                var gate = new TrialExpiredWindow(trial);
+                if (gate.ShowDialog() != true)
+                {
+                    Shutdown();
+                    return;
+                }
+
+                trial = TrialLicense.Check();
+                if (trial.Status == TrialStatus.Expired)
+                {
+                    MessageBox.Show("授权码校验未通过，软件将退出。", "试用期已结束",
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                    Shutdown();
+                    return;
+                }
+            }
+
+            ShutdownMode = previousShutdownMode;
+        }
 
         // 4. 构建服务容器
         var services = new ServiceCollection();

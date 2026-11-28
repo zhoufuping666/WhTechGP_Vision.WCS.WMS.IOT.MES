@@ -1,0 +1,58 @@
+<Window x:Class="WhTechGP.Presentation.Views.TrialExpiredWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="试用期已结束" Height="360" Width="620"
+        ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
+        FontFamily="Microsoft YaHei" Background="#FFF7F8FA">
+    <Border Margin="18" Background="White" CornerRadius="8" BorderBrush="#FFD0D7DE" BorderThickness="1">
+        <Border.Effect>
+            <DropShadowEffect Color="#FF9AA3AD" ShadowDepth="0" BlurRadius="8" Opacity="0.28"/>
+        </Border.Effect>
+        <Grid Margin="28,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Text="试用期已结束" FontSize="24" FontWeight="Bold" Foreground="#FF1F2937"/>
+            <TextBlock Grid.Row="1" Margin="0,12,0,0" FontSize="14" Foreground="#FF4B5563"
+                       Text="免费试用 15 天已结束。请输入授权码继续使用该软件；试用期内功能完整。"/>
+
+            <Grid Grid.Row="2" Margin="0,22,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="86"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="机器码：" VerticalAlignment="Center" Foreground="#FF374151"/>
+                <TextBox x:Name="tbMachineCode" Grid.Column="1" Height="32" IsReadOnly="True"
+                         VerticalContentAlignment="Center" Padding="8,0" FontFamily="Consolas"
+                         Background="#FFF3F4F6" BorderBrush="#FFD1D5DB"/>
+            </Grid>
+
+            <Grid Grid.Row="3" Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="86"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="授权码：" VerticalAlignment="Center" Foreground="#FF374151"/>
+                <TextBox x:Name="tbLicenseCode" Grid.Column="1" Height="32"
+                         VerticalContentAlignment="Center" Padding="8,0" FontFamily="Consolas"
+                         BorderBrush="#FF9CA3AF"/>
+            </Grid>
+
+            <TextBlock x:Name="tbReason" Grid.Row="4" Margin="86,8,0,0" Foreground="#FFB91C1C"
+                       TextWrapping="Wrap" VerticalAlignment="Top"/>
+
+            <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                <Button x:Name="btnExit" Content="退出" Width="96" Height="36" Margin="0,0,12,0"
+                        Background="White" BorderBrush="#FFD1D5DB" Foreground="#FF374151" Click="btnExit_Click"/>
+                <Button x:Name="btnActivate" Content="激活" Width="96" Height="36"
+                        Background="#FF2563EB" BorderBrush="#FF2563EB" Foreground="White" Click="btnActivate_Click"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

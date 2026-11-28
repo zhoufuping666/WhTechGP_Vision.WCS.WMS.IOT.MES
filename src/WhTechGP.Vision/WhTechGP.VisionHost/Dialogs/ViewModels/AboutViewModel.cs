@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Media;
+using WhTechGP.Core.Licensing;
 using VM.Start.Common.Enums;
 using VM.Start.Common.Helper;
 using VM.Start.Dialogs.Views;
@@ -64,8 +65,11 @@ namespace VM.Start.Dialogs.ViewModels
                         ActiveStateColor = Brushes.Red;
                         break;
                     case eActiveState.Probation:
-                        ActiveStateText = "试用";
-                        ActiveStateColor = Brushes.Lime; 
+                        var trial = TrialLicense.Check();
+                        ActiveStateText = trial.Status == TrialStatus.Active
+                            ? $"试用剩余 {trial.DaysLeft} 天"
+                            : "试用";
+                        ActiveStateColor = Brushes.Lime;
                         break;
                 }
             }

@@ -9,6 +9,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using WhTechGP.Core.Licensing;
 using VM.Start.Common;
 using VM.Start.PersistentData;
 using VM.Start.Common.Enums;
@@ -71,6 +72,8 @@ namespace VM.Start.Dialogs.Views
         public void ProbationTime()
         {
             if (LicenseGuard.IsActivated && LicenseGuard.Mode.StartsWith("Signed", StringComparison.Ordinal)) return;
+            // 15 天试用按安装锚点判定，不再用旧版「运行小时累计」计时，避免两套时钟互相打架。
+            if (TrialLicense.IsManagedTrial || LicenseGuard.Mode == "Trial") return;
             if (License == SystemConfig.Ins.License) return; // 永久授权无需计时
 
             Task.Run(async () =>
@@ -107,7 +110,9 @@ namespace VM.Start.Dialogs.Views
                 LicenseGuard.Refresh();
                 if (LicenseGuard.IsActivated)
                 {
-                    AboutViewModel.Ins.ActiveState = eActiveState.Actived;
+                    AboutViewModel.Ins.ActiveState = LicenseGuard.Mode == "Trial"
+                        ? eActiveState.Probation
+                        : eActiveState.Actived;
                     return true;
                 }
 
