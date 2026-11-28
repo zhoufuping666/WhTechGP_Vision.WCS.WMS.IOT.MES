@@ -1,0 +1,50 @@
+﻿<Window x:Class="WhTechGP.Plugins.Wcs.Views.ExecutorGroupDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:lex="http://wpflocalizeextension.codeplex.com"
+        Title="{Binding Title}"
+        Width="460" Height="440"
+        MinWidth="400" MinHeight="380"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        UseLayoutRounding="True"
+        Background="{DynamicResource Gp.Brush.Page}"
+        TextElement.Foreground="{DynamicResource Gp.Brush.TextPrimary}"
+        TextElement.FontSize="{DynamicResource AppBaseFontSize}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="{Binding Title}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,16" />
+
+        <StackPanel Grid.Row="1">
+            <TextBlock Text="{lex:Loc Wcs.F.Name}" FontSize="13" Margin="0,0,0,4"
+                       Foreground="{DynamicResource MaterialDesign.Brush.ForegroundLight}" />
+            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+
+            <TextBlock Text="{lex:Loc Wcs.F.Remark}" FontSize="13" Margin="0,14,0,4"
+                       Foreground="{DynamicResource MaterialDesign.Brush.ForegroundLight}" />
+            <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" />
+
+            <TextBlock Text="{lex:Loc Wcs.F.Sort}" FontSize="13" Margin="0,14,0,4"
+                       Foreground="{DynamicResource MaterialDesign.Brush.ForegroundLight}" />
+            <TextBox Text="{Binding Sort, UpdateSourceTrigger=PropertyChanged}" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="2" Text="{Binding ErrorMessage}" Margin="0,10,0,0" TextWrapping="Wrap"
+                   Foreground="{DynamicResource Gp.Brush.Danger}"
+                   Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}" />
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="{lex:Loc Wcs.A.Cancel}" Command="{Binding CancelCommand}"
+                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                    Padding="20,6" Margin="0,0,12,0" />
+            <Button Content="{lex:Loc Wcs.A.Save}" Command="{Binding ConfirmCommand}"
+                    Style="{StaticResource MaterialDesignRaisedButton}" Padding="20,6" />
+        </StackPanel>
+    </Grid>
+</Window>

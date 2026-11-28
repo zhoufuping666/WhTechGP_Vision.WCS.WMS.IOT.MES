@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>WhTechGP.Plugins.Wcs</RootNamespace>
+    <AssemblyName>WhTechGP.Plugins.Wcs</AssemblyName>
+    <EnableDefaultItems>true</EnableDefaultItems>
+  </PropertyGroup>
+
+  <!--
+    WCS 智能仓储管控插件（单工程）。
+       Common/      框架基类：WcsCrudViewModel / WcsPageViewModel / WcsKeys / Themes / 通用弹窗
+       Views/       首页看板、站台监控、库位一览、仓库设置、基础信息、任务模板与监控、四向车、设备、系统管理
+       ViewModels/  页面 ViewModel
+
+    命名空间约定（与目录一一对应）：
+      WhTechGP.Plugins.Wcs             -> WcsPlugin.cs
+      WhTechGP.Plugins.Wcs.Common      -> Common/（+ .Views / .Converters 子命名空间）
+      WhTechGP.Plugins.Wcs.Views       -> Views/
+      WhTechGP.Plugins.Wcs.ViewModels  -> ViewModels/
+    Common 命名空间被 Mes / Wms / Iot 三个插件引用，改名会连带三处失效，故保持不变。
+  -->
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="MaterialDesignThemes" Version="5.3.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WhTechGP.Application\WhTechGP.Application.csproj" />
+    <ProjectReference Include="..\WhTechGP.Domain\WhTechGP.Domain.csproj" />
+    <ProjectReference Include="..\WhTechGP.Infrastructure\WhTechGP.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <!--
+    插件以独立 DLL 部署到宿主 Plugins 目录（与 VisionHost 同一套做法）：
+    宿主 Presentation 不引用本工程，运行时按目录扫描动态加载。
+  -->
+  <Target Name="DeployWcsPluginToPresentation" AfterTargets="Build">
+    <PropertyGroup>
+      <WcsPluginsDir>$(MSBuildProjectDirectory)\..\WhTechGP.Presentation\bin\$(Configuration)\$(TargetFramework)\Plugins\</WcsPluginsDir>
+    </PropertyGroup>
+    <MakeDir Directories="$(WcsPluginsDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(WcsPluginsDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(TargetDir)$(TargetName).pdb" DestinationFolder="$(WcsPluginsDir)"
+          SkipUnchangedFiles="true" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
+    <Message Importance="high" Text="[Plugins.Wcs] 已部署 $(TargetFileName) → $(WcsPluginsDir)" />
+  </Target>
+
+</Project>

@@ -1,0 +1,360 @@
+<UserControl x:Class="WhTechGP.Plugins.Wcs.Common.Views.WcsCrudView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lex="http://wpflocalizeextension.codeplex.com"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:common="clr-namespace:WhTechGP.Plugins.Wcs.Common"
+             TextElement.FontSize="{DynamicResource AppBaseFontSize}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/WhTechGP.Plugins.Wcs;component/Common/Themes/WcsStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <!-- ==========================================================================================
+         通用列表页模板（对齐《全业务管理平台 UI 设计文档》1.1 的结构）：
+           页面标题 + 查询表单（可折叠） + 工具栏（彩色按钮） + 复选表格（含行内操作列） + 页码式分页器
+         37 个 CRUD 页面共用本模板，任何改动都会全站生效。
+         ========================================================================================== -->
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ============================ ① 页面标题 ============================ -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,12" LastChildFill="False">
+            <TextBlock DockPanel.Dock="Left"
+                       Text="{Binding PageTitle}"
+                       Style="{StaticResource WcsPageTitleStyle}" />
+            <TextBlock DockPanel.Dock="Right"
+                       Text="{Binding StatusMessage}"
+                       Style="{StaticResource WcsHintTextStyle}"
+                       TextTrimming="CharacterEllipsis"
+                       MaxWidth="560" />
+        </DockPanel>
+
+        <!-- ============================ ② 查询表单（可折叠） ============================ -->
+        <Border Grid.Row="1"
+                Style="{StaticResource WcsCardStyle}"
+                Margin="0,0,0,12"
+                Visibility="{Binding HasQueryFields, Converter={StaticResource WcsBoolToVisibility}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- 条件格：窄窗口下由 WrapPanel 自动换行 -->
+                <ItemsControl Grid.Column="0"
+                              ItemsSource="{Binding QueryItems}"
+                              VerticalAlignment="Top"
+                              Visibility="{Binding IsQueryExpanded, Converter={StaticResource WcsBoolToVisibility}}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type common:WcsQueryField}">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,18,8">
+                                <TextBlock Text="{Binding Label}" Style="{StaticResource WcsSearchLabelStyle}" />
+
+                                <Grid>
+                                    <!-- 文本条件 -->
+                                    <TextBox Style="{StaticResource WcsTextBoxStyle}"
+                                             Tag="{Binding Placeholder}"
+                                             Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                                             Visibility="{Binding IsCombo, Converter={StaticResource WcsInverseBoolToVisibility}}" />
+
+                                    <!-- 下拉条件 -->
+                                    <ComboBox Style="{StaticResource WcsComboBoxStyle}"
+                                              ItemsSource="{Binding Options}"
+                                              SelectedItem="{Binding SelectedOption, Mode=TwoWay}"
+                                              DisplayMemberPath="Text"
+                                              Visibility="{Binding IsCombo, Converter={StaticResource WcsBoolToVisibility}}" />
+
+                                    <!-- 下拉占位（WPF 无原生占位符） -->
+                                    <TextBlock Text="{Binding Placeholder}"
+                                               Margin="10,0,0,0"
+                                               VerticalAlignment="Center"
+                                               IsHitTestVisible="False"
+                                               Foreground="{DynamicResource Gp.Brush.TextPlaceholder}"
+                                               Visibility="{Binding PlaceholderVisibility}" />
+                                </Grid>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- 查询 / 重置 / 展开收起 -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="8,0,0,8">
+                    <Button Command="{Binding SearchCommand}"
+                            Style="{StaticResource WcsToolButtonPrimaryStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Magnify" Width="15" Height="15" VerticalAlignment="Center" />
+                            <TextBlock Text="{lex:Loc Wcs.A.Search}" Margin="5,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Command="{Binding ResetCommand}"
+                            Style="{StaticResource WcsToolButtonStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Refresh" Width="15" Height="15" VerticalAlignment="Center" />
+                            <TextBlock Text="{lex:Loc Wcs.A.Reset}" Margin="5,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <!-- 折叠：收起后只留按钮行，给表格腾高度 -->
+                    <Button Command="{Binding ToggleQueryPanelCommand}"
+                            Style="{StaticResource WcsIconButtonStyle}"
+                            Margin="0"
+                            ToolTip="{lex:Loc Wcs.A.ToggleQuery}">
+                        <materialDesign:PackIcon Width="16" Height="16" VerticalAlignment="Center">
+                            <materialDesign:PackIcon.Style>
+                                <Style TargetType="materialDesign:PackIcon">
+                                    <Setter Property="Kind" Value="ChevronUp" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsQueryExpanded}" Value="False">
+                                            <Setter Property="Kind" Value="ChevronDown" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </materialDesign:PackIcon.Style>
+                        </materialDesign:PackIcon>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ============================ ③ 工具栏 + 表格 + 分页 ============================ -->
+        <Grid Grid.Row="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- 工具栏：对齐文档的彩色按钮（新增=蓝 / 导入=琥珀 / 导出=绿 / 批量删除=红） -->
+            <DockPanel Grid.Row="0" Margin="0,0,0,10" LastChildFill="False">
+
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                    <Button Command="{Binding AddCommand}"
+                            Style="{StaticResource WcsToolButtonPrimaryStyle}"
+                            Visibility="{Binding CanAddVisible, Converter={StaticResource WcsBoolToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Plus" Width="15" Height="15" VerticalAlignment="Center" />
+                            <TextBlock Text="{lex:Loc Wcs.A.Add}" Margin="5,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Command="{Binding ImportCommand}"
+                            Style="{StaticResource WcsToolButtonWarningStyle}"
+                            Visibility="{Binding CanImportVisible, Converter={StaticResource WcsBoolToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Import" Width="15" Height="15" VerticalAlignment="Center" />
+                            <TextBlock Text="{lex:Loc Wcs.A.Import}" Margin="5,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Command="{Binding ExportCommand}"
+                            Style="{StaticResource WcsToolButtonSuccessStyle}"
+                            Visibility="{Binding CanExportVisible, Converter={StaticResource WcsBoolToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Export" Width="15" Height="15" VerticalAlignment="Center" />
+                            <TextBlock Text="{lex:Loc Wcs.A.Export}" Margin="5,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Command="{Binding BatchDeleteCommand}"
+                            Style="{StaticResource WcsToolButtonDangerStyle}"
+                            Visibility="{Binding CanDeleteVisible, Converter={StaticResource WcsBoolToVisibility}}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="DeleteSweepOutline" Width="15" Height="15" VerticalAlignment="Center" />
+                            <TextBlock Text="{lex:Loc Wcs.A.BatchDelete}" Margin="5,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <!-- 页面自定义动作（批量新增库位 / 流程设计 / 刷新缓存 / 重新发送 …） -->
+                    <ItemsControl ItemsSource="{Binding ExtraActions}" VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Command="{Binding Command}" Style="{StaticResource WcsToolButtonStyle}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="{Binding Icon,
+                                            Converter={StaticResource StringToPackIconKindConverter}}"
+                                            Width="15" Height="15" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding LabelKey}" Margin="5,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Button Command="{Binding RefreshCommand}" Style="{StaticResource WcsIconButtonStyle}"
+                            ToolTip="{lex:Loc Wcs.A.Refresh}">
+                        <materialDesign:PackIcon Kind="Refresh" Width="17" Height="17" VerticalAlignment="Center" />
+                    </Button>
+                </StackPanel>
+
+                <!-- 右侧：更多（选中行相关的次级动作） -->
+                <Button DockPanel.Dock="Right"
+                        x:Name="MoreButton"
+                        Click="OnMoreClick"
+                        Style="{StaticResource WcsToolButtonStyle}"
+                        Margin="0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{lex:Loc Wcs.A.More}" VerticalAlignment="Center" />
+                        <materialDesign:PackIcon Kind="ChevronDown" Width="15" Height="15" Margin="4,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Button.ContextMenu>
+                        <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                            <MenuItem Header="{lex:Loc Wcs.A.Edit}" Command="{Binding EditCommand}" />
+                            <MenuItem Header="{lex:Loc Wcs.A.CopyNew}" Command="{Binding CopyNewCommand}" />
+                            <MenuItem Header="{lex:Loc Wcs.A.Detail}" Command="{Binding DetailCommand}" />
+                            <Separator />
+                            <MenuItem Header="{lex:Loc Wcs.A.Delete}" Command="{Binding DeleteCommand}" />
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+            </DockPanel>
+
+            <!-- 表格：外框承担 1px 边线，DataGrid 自身透明贴边 -->
+            <Border Grid.Row="1"
+                    Background="{DynamicResource Gp.Brush.Card}"
+                    BorderBrush="{DynamicResource Gp.Brush.Border}"
+                    BorderThickness="1">
+                <Grid>
+                    <DataGrid x:Name="Grid"
+                              ItemsSource="{Binding Rows}"
+                              SelectedItem="{Binding SelectedRow}"
+                              Style="{StaticResource WcsDataGridStyle}">
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow" BasedOn="{StaticResource WcsDataGridRowStyle}">
+                                <Style.Triggers>
+                                    <!-- 查询条件在页内过滤：不命中的行直接收起（保留集合，不丢选中态） -->
+                                    <DataTrigger Binding="{Binding IsMatch}" Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.RowStyle>
+                    </DataGrid>
+
+                    <!-- 空数据占位 -->
+                    <TextBlock Text="{lex:Loc Wcs.M.NoData}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               IsHitTestVisible="False"
+                               Foreground="{DynamicResource Gp.Brush.TextPlaceholder}"
+                               Visibility="{Binding Rows.Count, Converter={StaticResource ZeroToVisibilityConverter}}" />
+
+                    <!-- 加载遮罩（服务端分页查询期间） -->
+                    <Border Background="{DynamicResource Gp.Brush.Card}" Opacity="0.55"
+                            Visibility="{Binding IsLoading, Converter={StaticResource WcsBoolToVisibility}}">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Loading" Width="20" Height="20"
+                                                     Foreground="{DynamicResource Gp.Brush.Primary}"
+                                                     VerticalAlignment="Center" />
+                            <TextBlock Text="{lex:Loc Wcs.M.Loading}" Margin="8,0,0,0"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource Gp.Brush.TextSecondary}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- ============================ 分页器 ============================ -->
+            <DockPanel Grid.Row="2" Margin="0,12,0,0" LastChildFill="False">
+
+                <!-- 左：共 N 条 -->
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{lex:Loc Common.Total}" Style="{StaticResource WcsHintTextStyle}" />
+                    <TextBlock Text="{Binding TotalCount}" Margin="5,0"
+                               VerticalAlignment="Center"
+                               FontSize="13" FontWeight="SemiBold"
+                               Foreground="{DynamicResource Gp.Brush.TextPrimary}" />
+                    <TextBlock Text="{lex:Loc Common.ItemsUnit}" Style="{StaticResource WcsHintTextStyle}" />
+                </StackPanel>
+
+                <!-- 右：每页条数 + 页码 + 前往 -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+
+                    <ComboBox Style="{StaticResource WcsPageSizeComboBoxStyle}"
+                              ItemsSource="{Binding PageSizeOptions}"
+                              SelectedItem="{Binding SelectedPageSize, Mode=TwoWay}" />
+                    <TextBlock Text="{lex:Loc Common.PerPage}" Style="{StaticResource WcsHintTextStyle}" Margin="6,0,16,0" />
+
+                    <!-- 上一页 -->
+                    <Button Command="{Binding PreviousPageCommand}" Style="{StaticResource WcsPageNumberStyle}">
+                        <materialDesign:PackIcon Kind="ChevronLeft" Width="15" Height="15" VerticalAlignment="Center" />
+                    </Button>
+
+                    <!-- 页码：-1 为省略号占位 -->
+                    <ItemsControl ItemsSource="{Binding PageNumbers}" VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Button Content="{Binding}"
+                                            Command="{Binding DataContext.GoToPageNumberCommand,
+                                                              RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"
+                                            Visibility="{Binding Converter={StaticResource WcsPageNumberVisibility}}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource WcsPageNumberStyle}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Value="True">
+                                                        <DataTrigger.Binding>
+                                                            <MultiBinding Converter="{StaticResource WcsIsCurrentPage}">
+                                                                <Binding />
+                                                                <Binding Path="DataContext.PageIndex"
+                                                                         RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                                                            </MultiBinding>
+                                                        </DataTrigger.Binding>
+                                                        <Setter Property="Background" Value="{DynamicResource Gp.Brush.Primary}" />
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource Gp.Brush.Primary}" />
+                                                        <Setter Property="Foreground" Value="White" />
+                                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+
+                                    <TextBlock Style="{StaticResource WcsPageEllipsisStyle}"
+                                               Visibility="{Binding Converter={StaticResource WcsPageNumberVisibility},
+                                                                    ConverterParameter=ellipsis}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- 下一页 -->
+                    <Button Command="{Binding NextPageCommand}" Style="{StaticResource WcsPageNumberStyle}">
+                        <materialDesign:PackIcon Kind="ChevronRight" Width="15" Height="15" VerticalAlignment="Center" />
+                    </Button>
+
+                    <!-- 前往 N 页 -->
+                    <TextBlock Text="{lex:Loc Common.GoTo}" Style="{StaticResource WcsHintTextStyle}" Margin="12,0,6,0" />
+                    <TextBox Style="{StaticResource WcsGoToTextBoxStyle}"
+                             Text="{Binding GoToPageText, UpdateSourceTrigger=PropertyChanged}"
+                             PreviewKeyDown="OnGoToPageKeyDown" />
+                    <TextBlock Text="{lex:Loc Common.Page}" Style="{StaticResource WcsHintTextStyle}" Margin="6,0,0,0" />
+                </StackPanel>
+            </DockPanel>
+        </Grid>
+    </Grid>
+</UserControl>

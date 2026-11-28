@@ -1,0 +1,125 @@
+<Window x:Class="WhTechGP.Plugins.Wcs.Views.FlowDesignWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:lex="http://wpflocalizeextension.codeplex.com"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="{Binding Title}"
+        Width="860" Height="700"
+        MinWidth="640" MinHeight="480"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        UseLayoutRounding="True"
+        TextElement.FontSize="{DynamicResource AppBaseFontSize}">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/WhTechGP.Plugins.Wcs;component/Common/Themes/WcsStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="{Binding Title}" Style="{StaticResource WcsPageTitleStyle}"
+                   Margin="0,0,0,12" />
+
+        <!-- ===== 只读属性摘要 ===== -->
+        <Border Grid.Row="1" Style="{StaticResource WcsQueryPanelStyle}">
+            <ItemsControl ItemsSource="{Binding Properties}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,28,0">
+                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource MaterialDesign.Brush.ForegroundLight}"
+                                       FontSize="13" />
+                            <TextBlock Text="：" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource MaterialDesign.Brush.ForegroundLight}"
+                                       FontSize="13" />
+                            <TextBlock Text="{Binding Value}" VerticalAlignment="Center"
+                                       FontSize="13" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+
+        <!-- ===== 节点链路 ===== -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Nodes}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <!-- 节点卡片 -->
+                            <Border CornerRadius="6" Padding="14,10" Margin="0,0,0,0"
+                                    BorderThickness="1"
+                                    BorderBrush="{DynamicResource MaterialDesign.Brush.TextBox.Border}"
+                                    Background="{DynamicResource MaterialDesign.Brush.Background}">
+                                <DockPanel LastChildFill="True">
+                                    <!-- 步骤序号圆标 -->
+                                    <Border DockPanel.Dock="Left" Width="26" Height="26" CornerRadius="13"
+                                            VerticalAlignment="Center" Margin="0,0,12,0"
+                                            Background="{DynamicResource MaterialDesign.Brush.Primary}">
+                                        <TextBlock Text="{Binding IndexText}" Foreground="White"
+                                                   FontSize="13" FontWeight="SemiBold"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14" />
+                                        <TextBlock Text="{Binding Detail}" FontSize="12" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource MaterialDesign.Brush.ForegroundLight}" />
+                                    </StackPanel>
+
+                                    <!-- 终止节点标记 -->
+                                    <materialDesign:PackIcon DockPanel.Dock="Right" Kind="FlagCheckered"
+                                                             Width="18" Height="18" VerticalAlignment="Center"
+                                                             Foreground="{DynamicResource MaterialDesign.Brush.Primary}"
+                                                             Visibility="{Binding IsTerminal,
+                                                                 Converter={StaticResource BoolToVisibilityConverter}}" />
+                                </DockPanel>
+                            </Border>
+
+                            <!-- 连接箭头：末节点不画 -->
+                            <TextBlock Text="↓" FontSize="18" HorizontalAlignment="Center"
+                                       Margin="0,2,0,2"
+                                       Foreground="{DynamicResource MaterialDesign.Brush.ForegroundLight}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsTerminal}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- ===== 底部 ===== -->
+        <DockPanel Grid.Row="3" Margin="0,16,0,0" LastChildFill="False">
+            <!-- 明确告知这是只读展示，避免现场误以为能在这里改流程 -->
+            <TextBlock DockPanel.Dock="Left" Text="{lex:Loc Wcs.M.FlowDesignReadOnly}"
+                       VerticalAlignment="Center" FontSize="12"
+                       Foreground="{DynamicResource MaterialDesign.Brush.ForegroundLight}" />
+
+            <Button DockPanel.Dock="Right" Content="{lex:Loc Common.Close}" Command="{Binding CloseCommand}"
+                    Style="{StaticResource MaterialDesignRaisedButton}" Padding="24,6" />
+        </DockPanel>
+    </Grid>
+</Window>

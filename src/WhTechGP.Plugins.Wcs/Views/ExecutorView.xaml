@@ -1,0 +1,48 @@
+<UserControl x:Class="WhTechGP.Plugins.Wcs.Views.ExecutorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lex="http://wpflocalizeextension.codeplex.com"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:common="clr-namespace:WhTechGP.Plugins.Wcs.Common.Views"
+             TextElement.FontSize="{DynamicResource AppBaseFontSize}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/WhTechGP.Plugins.Wcs;component/Common/Themes/WcsStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ===== 左侧 JOB 分组 ===== -->
+        <Border Grid.Column="0" Style="{StaticResource WcsTreePanelStyle}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="{lex:Loc Wcs.P.ExecutorGroups}"
+                           FontWeight="SemiBold" Margin="4,4,4,10" />
+
+                <ListBox ItemsSource="{Binding Groups}"
+                         SelectedItem="{Binding SelectedGroup, Mode=TwoWay}"
+                         BorderThickness="0" Background="Transparent">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="0,2">
+                                <materialDesign:PackIcon Kind="{Binding Icon,
+                                    Converter={StaticResource StringToPackIconKindConverter}}"
+                                    Width="18" Height="18" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Name}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- ===== 右侧执行器列表 ===== -->
+        <common:WcsCrudView Grid.Column="1" />
+    </Grid>
+</UserControl>

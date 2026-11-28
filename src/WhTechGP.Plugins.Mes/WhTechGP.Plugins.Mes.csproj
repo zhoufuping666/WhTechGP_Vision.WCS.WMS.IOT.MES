@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>WhTechGP.Plugins.Mes</RootNamespace>
+    <AssemblyName>WhTechGP.Plugins.Mes</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="MaterialDesignThemes" Version="5.3.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WhTechGP.Application\WhTechGP.Application.csproj" />
+    <ProjectReference Include="..\WhTechGP.Domain\WhTechGP.Domain.csproj" />
+    <ProjectReference Include="..\WhTechGP.Infrastructure\WhTechGP.Infrastructure.csproj" />
+    <!-- 复用 WCS 的列表页基类与样式表（WcsCrudViewModel / WcsStyles.xaml） -->
+    <ProjectReference Include="..\WhTechGP.Plugins.Wcs\WhTechGP.Plugins.Wcs.csproj" />
+  </ItemGroup>
+
+  <Target Name="DeployMesPluginToPresentation" AfterTargets="Build">
+    <PropertyGroup>
+      <MesPluginsDir>$(MSBuildProjectDirectory)\..\WhTechGP.Presentation\bin\$(Configuration)\$(TargetFramework)\Plugins\</MesPluginsDir>
+    </PropertyGroup>
+    <MakeDir Directories="$(MesPluginsDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(MesPluginsDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(TargetDir)$(TargetName).pdb" DestinationFolder="$(MesPluginsDir)"
+          SkipUnchangedFiles="true" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
+    <Message Importance="high" Text="[Plugins.Mes] 已部署 $(TargetFileName) → $(MesPluginsDir)" />
+  </Target>
+
+</Project>

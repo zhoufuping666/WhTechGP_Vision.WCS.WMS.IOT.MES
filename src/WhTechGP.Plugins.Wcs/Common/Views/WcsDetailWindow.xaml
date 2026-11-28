@@ -1,0 +1,100 @@
+<Window x:Class="WhTechGP.Plugins.Wcs.Common.Views.WcsDetailWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:lex="http://wpflocalizeextension.codeplex.com"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:views="clr-namespace:WhTechGP.Plugins.Wcs.Common.Views"
+        Title="{Binding Title}"
+        Width="820" Height="620"
+        MinWidth="600" MinHeight="420"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        UseLayoutRounding="True"
+        Background="{DynamicResource Gp.Brush.Page}"
+        TextElement.FontSize="{DynamicResource AppBaseFontSize}">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/WhTechGP.Plugins.Wcs;component/Common/Themes/WcsStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <views:LongTextFontConverter x:Key="LongTextFontConverter" />
+            <views:LongTextHeightConverter x:Key="LongTextHeightConverter" />
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 面板标题 -->
+        <TextBlock Grid.Row="0"
+                   Text="{Binding Title}"
+                   FontSize="16"
+                   FontWeight="SemiBold"
+                   Margin="0,0,0,12"
+                   Foreground="{DynamicResource Gp.Brush.TextPrimary}" />
+
+        <!-- 字段列表（白卡片）：左侧标签右对齐 + 冒号，右侧值；长文本换成等宽字体并加浅底 -->
+        <Border Grid.Row="1" Style="{StaticResource WcsCardStyle}" Padding="20,18">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="170" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0"
+                                           Text="{Binding Label}"
+                                           Style="{StaticResource WcsDetailLabelStyle}" />
+                                <TextBlock Grid.Column="1"
+                                           Text="："
+                                           Style="{StaticResource WcsDetailLabelStyle}"
+                                           Margin="0,6,6,0" />
+
+                                <TextBox Grid.Column="2"
+                                         Text="{Binding Value, Mode=OneWay}"
+                                         IsReadOnly="True"
+                                         TextWrapping="Wrap"
+                                         BorderThickness="0"
+                                         Foreground="{DynamicResource Gp.Brush.TextPrimary}"
+                                         FontFamily="{Binding IsLongText, Converter={StaticResource LongTextFontConverter}}"
+                                         MaxHeight="{Binding IsLongText, Converter={StaticResource LongTextHeightConverter}}">
+                                    <TextBox.Style>
+                                        <Style TargetType="TextBox">
+                                            <Setter Property="Background" Value="Transparent" />
+                                            <Setter Property="Padding" Value="0,5,0,5" />
+                                            <Setter Property="CaretBrush" Value="Transparent" />
+                                            <Style.Triggers>
+                                                <!-- 报文 / SQL 这类长文本：换等宽字体 + 浅底 + 可滚动，方便逐字节核对 -->
+                                                <DataTrigger Binding="{Binding IsLongText}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource Gp.Brush.BorderLight}" />
+                                                    <Setter Property="Padding" Value="10,8" />
+                                                    <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBox.Style>
+                                </TextBox>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <Button Grid.Row="2"
+                Content="{lex:Loc Common.Close}"
+                Command="{Binding CloseCommand}"
+                Style="{StaticResource WcsToolButtonPrimarySolidStyle}"
+                HorizontalAlignment="Right"
+                Margin="0,16,0,0" />
+    </Grid>
+</Window>

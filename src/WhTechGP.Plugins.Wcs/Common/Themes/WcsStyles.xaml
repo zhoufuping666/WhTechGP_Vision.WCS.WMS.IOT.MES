@@ -1,0 +1,707 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+                    xmlns:conv="clr-namespace:WhTechGP.Plugins.Wcs.Common.Converters"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- ==========================================================================================
+         WCS 插件样式表
+         __________________________________________________________________________________________
+         设计原则（对齐《全业务管理平台 UI 设计文档》2.x / 3.x 的列表页截图）：
+           1. 颜色一律引用宿主的 GP 设计令牌（Gp.Brush.*），插件内不写死色值。
+              这样宿主换肤 / 切深色模式时，37 个 WCS 页面自动跟随，无需改插件。
+           2. 尺寸（控件高 32、表头 44、行 46）与宿主 GpTheme 保持同一套比例。
+           3. 这里的 Key 全部是历史既有名称，不能删除或改名——插件内多处 XAML 在引用。
+         ========================================================================================== -->
+
+    <!-- ===== WCS 专用转换器 =====
+         宿主 App.xaml 里只注册了平台级转换器；WCS 这几个（把计数为 0 转成「暂无数据」、
+         把百分比转成柱状条宽度）只在 WCS 页面用得到，注册在这里让各插件视图共享，
+         不必每开一个插件就往宿主里加。 -->
+    <conv:PercentWidthConverter x:Key="PercentWidthConverter" MaxWidth="420" />
+    <conv:ZeroToVisibilityConverter x:Key="ZeroToVisibilityConverter" />
+    <conv:OnlineBrushConverter x:Key="OnlineBrushConverter" />
+    <conv:PositiveToVisibilityConverter x:Key="PositiveToVisibilityConverter" />
+    <conv:BoolToVisibilityConverter x:Key="WcsBoolToVisibility" />
+    <conv:InverseBoolToVisibilityConverter x:Key="WcsInverseBoolToVisibility" />
+    <conv:NullToVisibilityConverter x:Key="WcsNullToVisibility" />
+    <conv:PageNumberVisibilityConverter x:Key="WcsPageNumberVisibility" />
+    <conv:EqualityConverter x:Key="WcsIsCurrentPage" />
+
+    <sys:Double x:Key="WcsControlHeight">32</sys:Double>
+    <sys:Double x:Key="WcsSearchLabelWidth">76</sys:Double>
+    <CornerRadius x:Key="WcsCorner">4</CornerRadius>
+
+    <!-- ==========================================================================================
+         1. 文本与标题
+         ========================================================================================== -->
+
+    <Style x:Key="WcsPageTitleStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextPrimary}" />
+    </Style>
+
+    <Style x:Key="WcsFormLabelStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextRegular}" />
+    </Style>
+
+    <!-- 查询区的字段标签：右对齐 + 固定宽，让「标签: 输入框」在多行之间竖向对齐 -->
+    <Style x:Key="WcsSearchLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource WcsFormLabelStyle}">
+        <Setter Property="Width" Value="{DynamicResource WcsSearchLabelWidth}" />
+        <Setter Property="TextAlignment" Value="Right" />
+        <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+
+    <!-- 弹窗表单的字段标签：右对齐，与右侧输入框顶对齐（多行文本时也能对齐首行） -->
+    <Style x:Key="WcsFormLabelRightStyle" TargetType="TextBlock" BasedOn="{StaticResource WcsFormLabelStyle}">
+        <Setter Property="TextAlignment" Value="Right" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- 详情弹窗：标签在左（灰）、值在右（深色），中间冒号 -->
+    <Style x:Key="WcsDetailLabelStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextSecondary}" />
+        <Setter Property="TextAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Margin" Value="0,6,0,0" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="WcsDetailValueStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextPrimary}" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Margin" Value="0,6,0,0" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="WcsHintTextStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextSecondary}" />
+    </Style>
+
+    <!-- ==========================================================================================
+         2. 容器卡片
+         ========================================================================================== -->
+
+    <Style x:Key="WcsCardStyle" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Gp.Brush.Card}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Gp.Brush.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="16,14" />
+    </Style>
+
+    <!-- 历史键：查询面板内层容器 -->
+    <Style x:Key="WcsQueryPanelStyle" TargetType="Border">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0" />
+    </Style>
+
+    <!-- 历史键：左侧树面板 -->
+    <Style x:Key="WcsTreePanelStyle" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Gp.Brush.Card}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Gp.Brush.Border}" />
+        <Setter Property="BorderThickness" Value="0,0,1,0" />
+        <Setter Property="Padding" Value="8" />
+    </Style>
+
+    <!-- ==========================================================================================
+         3. 输入控件
+         ========================================================================================== -->
+
+    <!-- 查询区输入框：Tag 作占位符（与宿主 GpTextBox 同一手法） -->
+    <Style x:Key="WcsTextBoxStyle" TargetType="TextBox">
+        <Setter Property="Height" Value="{DynamicResource WcsControlHeight}" />
+        <Setter Property="MinWidth" Value="150" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextPrimary}" />
+        <Setter Property="Background" Value="{DynamicResource Gp.Brush.Card}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Gp.Brush.BorderStrong}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CaretBrush" Value="{DynamicResource Gp.Brush.Primary}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource Gp.Brush.Primary}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{StaticResource WcsCorner}">
+                        <Grid>
+                            <TextBlock x:Name="Placeholder"
+                                       Text="{TemplateBinding Tag}"
+                                       Margin="{TemplateBinding Padding}"
+                                       VerticalAlignment="Center"
+                                       IsHitTestVisible="False"
+                                       Visibility="Collapsed"
+                                       Foreground="{DynamicResource Gp.Brush.TextPlaceholder}" />
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="{TemplateBinding Padding}"
+                                          VerticalAlignment="Center"
+                                          Focusable="False"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="Placeholder" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Gp.Brush.TextPlaceholder}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Gp.Brush.Primary}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Gp.Brush.BorderLight}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Padding" Value="10,0" />
+    </Style>
+
+    <Style x:Key="WcsComboBoxStyle" TargetType="ComboBox">
+        <Setter Property="Height" Value="{DynamicResource WcsControlHeight}" />
+        <Setter Property="MinWidth" Value="150" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextPrimary}" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Gp.Brush.BorderStrong}" />
+        <Setter Property="Background" Value="{DynamicResource Gp.Brush.Card}" />
+    </Style>
+
+    <!-- ==========================================================================================
+         4. 工具条按钮
+         __________________________________________________________________________________________
+         文档的彩色工具条：新增=蓝、导入=琥珀、导出=绿、批量删除=红。
+         全部做成「浅色底 + 同色描边 + 同色文字」，比实心色块更耐看，
+         也和表格的浅灰表头不冲突。
+         ========================================================================================== -->
+
+    <Style x:Key="WcsToolButtonBase" TargetType="Button">
+        <Setter Property="Height" Value="{DynamicResource WcsControlHeight}" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="Margin" Value="0,0,8,0" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="{StaticResource WcsCorner}">
+                        <ContentPresenter Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          RecognizesAccessKey="True" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.82" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.68" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 默认（中性灰）工具按钮 -->
+    <Style x:Key="WcsToolButtonStyle" TargetType="Button" BasedOn="{StaticResource WcsToolButtonBase}">
+        <Setter Property="Background" Value="{DynamicResource Gp.Brush.Card}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Gp.Brush.BorderStrong}" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextRegular}" />
+    </Style>
+
+    <!-- 新增：主色 -->
+    <Style x:Key="WcsToolButtonPrimaryStyle" TargetType="Button" BasedOn="{StaticResource WcsToolButtonBase}">
+        <Setter Property="Background" Value="{DynamicResource Gp.Brush.PrimaryLight}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Gp.Brush.Primary}" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.Primary}" />
+    </Style>
+
+    <!-- 主色实心：弹窗里的「确定」这类唯一主动作 -->
+    <Style x:Key="WcsToolButtonPrimarySolidStyle" TargetType="Button" BasedOn="{StaticResource WcsToolButtonBase}">
+        <Setter Property="Background" Value="{DynamicResource Gp.Brush.Primary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Gp.Brush.Primary}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Padding" Value="20,0" />
+    </Style>
+
+    <!-- 弹窗里的「取消」比工具条按钮宽一点，视觉重量才配得上旁边的确定 -->
+    <Style x:Key="WcsDialogCancelButtonStyle" TargetType="Button" BasedOn="{StaticResource WcsToolButtonStyle}">
+        <Setter Property="Padding" Value="20,0" />
+        <Setter Property="Margin" Value="0" />
+    </Style>
+
+    <!-- 导入：琥珀 -->
+    <Style x:Key="WcsToolButtonWarningStyle" TargetType="Button" BasedOn="{StaticResource WcsToolButtonBase}">
+        <Setter Property="Background" Value="{DynamicResource Gp.Brush.WarningBg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Gp.Brush.Warning}" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.Warning}" />
+    </Style>
+
+    <!-- 导出：绿 -->
+    <Style x:Key="WcsToolButtonSuccessStyle" TargetType="Button" BasedOn="{StaticResource WcsToolButtonBase}">
+        <Setter Property="Background" Value="{DynamicResource Gp.Brush.SuccessBg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Gp.Brush.Success}" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.Success}" />
+    </Style>
+
+    <!-- 批量删除：红 -->
+    <Style x:Key="WcsToolButtonDangerStyle" TargetType="Button" BasedOn="{StaticResource WcsToolButtonBase}">
+        <Setter Property="Background" Value="{DynamicResource Gp.Brush.DangerBg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Gp.Brush.Danger}" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.Danger}" />
+    </Style>
+
+    <!-- 工具条上的图标按钮（刷新、折叠） -->
+    <Style x:Key="WcsIconButtonStyle" TargetType="Button" BasedOn="{StaticResource WcsToolButtonBase}">
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextRegular}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="{StaticResource WcsCorner}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Gp.Brush.RowHover}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ==========================================================================================
+         5. 行内操作链接（表格最后一列：修改 / 删除 / 详细）
+         ========================================================================================== -->
+
+    <Style x:Key="WcsLinkButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0,0,10,0" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.Primary}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="Transparent" Padding="0,2">
+                        <!-- 用 ContentPresenter 而不是 TextBlock.Text=Content：
+                             行内操作按钮的 Content 是 string，走 ContentPresenter 时
+                             会由内容模型做类型转换，比 TemplateBinding 直连 Text 更稳。 -->
+                        <ContentPresenter x:Name="Cp"
+                                          VerticalAlignment="Center"
+                                          TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Cp" Property="TextBlock.TextDecorations"
+                                    Value="{x:Static TextDecorations.Underline}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextPlaceholder}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="WcsLinkButtonDangerStyle" TargetType="Button" BasedOn="{StaticResource WcsLinkButtonStyle}">
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.Danger}" />
+    </Style>
+
+    <!-- ==========================================================================================
+         6. 状态标签与状态开关
+         ========================================================================================== -->
+
+    <!-- 历史键：圆角标签（保留给看板类页面复用） -->
+    <Style x:Key="WcsChipStyle" TargetType="Border">
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Background" Value="{DynamicResource Gp.Brush.InfoBg}" />
+    </Style>
+
+    <Style x:Key="WcsChipTextStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextRegular}" />
+    </Style>
+
+    <!-- 状态开关的模板（展示态与编辑态共用）。
+         表格里的那一列刻意做成不可交互（见 WcsSwitchStyle）：
+         一次误点就是一次静默写库，而这一列没有任何确认步骤。 -->
+    <Style x:Key="WcsSwitchBaseStyle" TargetType="CheckBox">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Grid Width="40" Height="20">
+                        <Border x:Name="Track"
+                                CornerRadius="10"
+                                Background="{DynamicResource Gp.Brush.BorderStrong}" />
+                        <Border x:Name="Thumb"
+                                Width="16" Height="16"
+                                CornerRadius="8"
+                                Background="White"
+                                HorizontalAlignment="Left"
+                                Margin="2,0,0,0" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource Gp.Brush.Primary}" />
+                            <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" />
+                            <Setter TargetName="Thumb" Property="Margin" Value="0,0,2,0" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Track" Property="Opacity" Value="0.85" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Track" Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 表格里的展示型开关：不可点 -->
+    <Style x:Key="WcsSwitchStyle" TargetType="CheckBox" BasedOn="{StaticResource WcsSwitchBaseStyle}">
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Focusable" Value="False" />
+    </Style>
+
+    <!-- 编辑弹窗里的可交互开关 -->
+    <Style x:Key="WcsSwitchEditStyle" TargetType="CheckBox" BasedOn="{StaticResource WcsSwitchBaseStyle}">
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+
+    <!-- 表格复选框列（行选中 / 表头全选） -->
+    <Style x:Key="WcsRowCheckBoxStyle" TargetType="CheckBox">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Grid Width="16" Height="16" Background="Transparent">
+                        <Border x:Name="Box"
+                                CornerRadius="3"
+                                BorderThickness="1"
+                                BorderBrush="{DynamicResource Gp.Brush.BorderStrong}"
+                                Background="{DynamicResource Gp.Brush.Card}" />
+                        <Path x:Name="Tick"
+                              Data="M 2.5,6.2 L 5.4,9.2 L 10.6,4.2"
+                              Stroke="White"
+                              StrokeThickness="1.6"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              Visibility="Collapsed"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource Gp.Brush.Primary}" />
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Gp.Brush.Primary}" />
+                            <Setter TargetName="Tick" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="{x:Null}">
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource Gp.Brush.Primary}" />
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Gp.Brush.Primary}" />
+                            <Setter TargetName="Tick" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Gp.Brush.Primary}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource Gp.Brush.BorderLight}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ==========================================================================================
+         7. 数据表格
+         __________________________________________________________________________________________
+         刻意不重写 DataGrid 的 ControlTemplate（那要接管 PART_ColumnHeadersPresenter 与
+         滚动宿主，一旦写错就是「37 个页面表格全空」）。这里只换 表头 / 行 / 单元格 三处，
+         外框圆角由 WcsCrudView 的 Border 承担，视觉等效而风险低得多。
+         ========================================================================================== -->
+
+    <Style x:Key="WcsDataGridColumnHeaderStyle" TargetType="DataGridColumnHeader">
+        <Setter Property="Background" Value="{DynamicResource Gp.Brush.TableHeader}" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextPrimary}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Height" Value="44" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Gp.Brush.Border}" />
+        <Setter Property="BorderThickness" Value="0,0,1,1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DataGridColumnHeader">
+                    <Grid>
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                        </Border>
+                        <Thumb x:Name="PART_LeftHeaderGripper" HorizontalAlignment="Left" Width="4" Opacity="0" Cursor="SizeWE" />
+                        <Thumb x:Name="PART_RightHeaderGripper" HorizontalAlignment="Right" Width="4" Opacity="0" Cursor="SizeWE" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="WcsDataGridRowStyle" TargetType="DataGridRow">
+        <Setter Property="Background" Value="{DynamicResource Gp.Brush.Card}" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextRegular}" />
+        <Setter Property="Height" Value="46" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Gp.Brush.Border}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Gp.Brush.RowHover}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Gp.Brush.RowSelected}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="WcsDataGridCellStyle" TargetType="DataGridCell">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextRegular}" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DataGridCell">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderThickness="0"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter VerticalAlignment="Center"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <!-- 行选中时单元格不再二次着色，否则会把行的浅蓝压成深色，文字发虚 -->
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextRegular}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="WcsDataGridStyle" TargetType="DataGrid">
+        <Setter Property="AutoGenerateColumns" Value="False" />
+        <Setter Property="IsReadOnly" Value="True" />
+        <Setter Property="CanUserAddRows" Value="False" />
+        <Setter Property="CanUserDeleteRows" Value="False" />
+        <Setter Property="CanUserResizeRows" Value="False" />
+        <Setter Property="SelectionMode" Value="Extended" />
+        <Setter Property="SelectionUnit" Value="FullRow" />
+        <Setter Property="HeadersVisibility" Value="Column" />
+        <Setter Property="GridLinesVisibility" Value="None" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="RowHeight" Value="46" />
+        <Setter Property="ColumnHeaderHeight" Value="44" />
+        <Setter Property="EnableRowVirtualization" Value="True" />
+        <Setter Property="EnableColumnVirtualization" Value="True" />
+        <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
+        <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+        <Setter Property="ColumnHeaderStyle" Value="{StaticResource WcsDataGridColumnHeaderStyle}" />
+        <Setter Property="RowStyle" Value="{StaticResource WcsDataGridRowStyle}" />
+        <Setter Property="CellStyle" Value="{StaticResource WcsDataGridCellStyle}" />
+        <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+    </Style>
+
+    <!-- ==========================================================================================
+         7.1 复选列专用样式
+         __________________________________________________________________________________________
+         为什么复选列要单独来一份：普通单元格的内边距是 12，16px 的复选框放进 42px 宽的列里
+         只剩 18px 可用，再被 MaterialDesign 的隐式 DataGridCell 样式（内边距 16,8）一顶就只剩
+         10px——CheckBox 自身被排成 10x16，而它模板根仍是 16x16，于是右边框被裁掉，
+         表现成「只画出半个圆角框」。这里把内边距清零并居中，内容区就是整列宽，框子完整。
+         下面两个样式必须由 DataGridColumn 显式引用（见 WcsCrudView.ApplyColumnStyles）：
+         DataGrid.CellStyle / DataGrid.ColumnHeaderStyle 会被 MaterialDesign 的隐式样式顶掉，
+         只有列级 CellStyle / HeaderStyle 才真正生效。
+         ========================================================================================== -->
+
+    <Style x:Key="WcsCheckCellStyle" TargetType="DataGridCell" BasedOn="{StaticResource WcsDataGridCellStyle}">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="WcsCheckHeaderStyle" TargetType="DataGridColumnHeader" BasedOn="{StaticResource WcsDataGridColumnHeaderStyle}">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <!-- ==========================================================================================
+         7.2 隐式样式桥接（DataGrid 单元格 / 表头）
+         __________________________________________________________________________________________
+         MaterialDesign 的 MaterialDesign2.Defaults.xaml 为 DataGridCell 与 DataGridColumnHeader
+         定义了隐式样式，它会顶掉 DataGrid 上的 CellStyle / ColumnHeaderStyle。
+         本样式表被各 WCS 视图合并在「视图级」资源里，视图级优先于应用程序级，
+         因此这里声明一次隐式样式，就能让 WCS 各页里的 DataGrid（看板、库位日志弹窗、字典页…）
+         统一用 WcsDataGridCellStyle / WcsDataGridColumnHeaderStyle，
+         不必逐个页面去挂——WcsCrudView 另外还给列级 CellStyle/HeaderStyle 赋值，
+         那是因为复选列需要零内边距的专用样式。
+         ========================================================================================== -->
+    <Style TargetType="DataGridCell" BasedOn="{StaticResource WcsDataGridCellStyle}" />
+    <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource WcsDataGridColumnHeaderStyle}" />
+
+    <!-- ==========================================================================================
+         8. 分页器
+         ========================================================================================== -->
+
+    <!-- 历史键：分页按钮（保留，部分页面仍有引用） -->
+    <Style x:Key="WcsPageButtonStyle" TargetType="Button" BasedOn="{StaticResource WcsToolButtonBase}">
+        <Setter Property="Width" Value="30" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0,0,4,0" />
+        <Setter Property="Background" Value="{DynamicResource Gp.Brush.Card}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Gp.Brush.BorderStrong}" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextRegular}" />
+    </Style>
+
+    <!-- 页码按钮（1 / 2 / 3 …） -->
+    <Style x:Key="WcsPageNumberStyle" TargetType="Button" BasedOn="{StaticResource WcsToolButtonBase}">
+        <Setter Property="MinWidth" Value="30" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Padding" Value="6,0" />
+        <Setter Property="Margin" Value="0,0,4,0" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Background" Value="{DynamicResource Gp.Brush.Card}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Gp.Brush.BorderStrong}" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextRegular}" />
+    </Style>
+
+    <!-- 当前页码：主色实心 -->
+    <Style x:Key="WcsPageNumberActiveStyle" TargetType="Button" BasedOn="{StaticResource WcsPageButtonStyle}">
+        <Setter Property="MinWidth" Value="30" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Background" Value="{DynamicResource Gp.Brush.Primary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Gp.Brush.Primary}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- 页码里的省略号（不可点） -->
+    <Style x:Key="WcsPageEllipsisStyle" TargetType="TextBlock">
+        <Setter Property="Text" Value="···" />
+        <Setter Property="Width" Value="26" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Margin" Value="0,0,4,0" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextSecondary}" />
+    </Style>
+
+    <!-- 每页条数下拉 -->
+    <Style x:Key="WcsPageSizeComboBoxStyle" TargetType="ComboBox" BasedOn="{StaticResource WcsComboBoxStyle}">
+        <Setter Property="MinWidth" Value="100" />
+        <Setter Property="Width" Value="100" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Padding" Value="8,0" />
+    </Style>
+
+    <!-- 跳页输入框 -->
+    <Style x:Key="WcsGoToTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource WcsTextBoxStyle}">
+        <Setter Property="Width" Value="48" />
+        <Setter Property="MinWidth" Value="48" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="Padding" Value="4,0" />
+    </Style>
+
+    <!-- 「更多」浮层里的菜单项 -->
+    <Style x:Key="WcsOverflowMenuItemStyle" TargetType="MenuItem">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextRegular}" />
+    </Style>
+
+    <!-- ==========================================================================================
+         9. 统计卡片（首页 / 设备控制中心）
+         ========================================================================================== -->
+
+    <Style x:Key="WcsStatCardStyle" TargetType="Border">
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="Margin" Value="0,0,12,12" />
+        <Setter Property="MinWidth" Value="180" />
+        <Setter Property="Background" Value="{DynamicResource Gp.Brush.Card}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Gp.Brush.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style x:Key="WcsStatValueStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextPrimary}" />
+    </Style>
+
+    <Style x:Key="WcsStatLabelStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextSecondary}" />
+    </Style>
+
+</ResourceDictionary>

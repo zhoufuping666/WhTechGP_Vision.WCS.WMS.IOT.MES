@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>WhTechGP.Plugins.Wms</RootNamespace>
+    <AssemblyName>WhTechGP.Plugins.Wms</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="MaterialDesignThemes" Version="5.3.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WhTechGP.Application\WhTechGP.Application.csproj" />
+    <ProjectReference Include="..\WhTechGP.Domain\WhTechGP.Domain.csproj" />
+    <ProjectReference Include="..\WhTechGP.Infrastructure\WhTechGP.Infrastructure.csproj" />
+    <!-- 复用 WCS 的列表页基类与样式表（WcsCrudViewModel / WcsStyles.xaml） -->
+    <ProjectReference Include="..\WhTechGP.Plugins.Wcs\WhTechGP.Plugins.Wcs.csproj" />
+  </ItemGroup>
+
+  <Target Name="DeployWmsPluginToPresentation" AfterTargets="Build">
+    <PropertyGroup>
+      <WmsPluginsDir>$(MSBuildProjectDirectory)\..\WhTechGP.Presentation\bin\$(Configuration)\$(TargetFramework)\Plugins\</WmsPluginsDir>
+    </PropertyGroup>
+    <MakeDir Directories="$(WmsPluginsDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(WmsPluginsDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(TargetDir)$(TargetName).pdb" DestinationFolder="$(WmsPluginsDir)"
+          SkipUnchangedFiles="true" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
+    <Message Importance="high" Text="[Plugins.Wms] 已部署 $(TargetFileName) → $(WmsPluginsDir)" />
+  </Target>
+
+</Project>

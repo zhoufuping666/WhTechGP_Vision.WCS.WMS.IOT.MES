@@ -94,6 +94,36 @@ public partial class App : System.Windows.Application
     private StringBuilder? _selfCheckReportInProgress;
 
     /// <summary>
+    /// 自检开始前的界面语言。自检会为了「多语言覆盖」反复切语言，而 SetLanguage 是**写盘**的
+    /// （偏好设置），所以结束时必须还原成进来时那一种；否则跑一次自检，用户下次启动界面
+    /// 就变成了日文/德文（实测被强杀后残留过 ja-JP）。
+    /// </summary>
+    private string? _selfCheckLanguageBefore;
+
+    /// <summary>
+    /// 把「当前进度」落盘（每个检查阶段末尾调用一次）。
+    /// <para>
+    /// 全量自检要跑几十分钟，只靠最后的报告文件时，中途想看进度只能干等：
+    /// 跑的人是「它到底在跑还是卡死了」分不清。这里按阶段快照，
+    /// <c>Get-Content -Tail</c> 就能看到最后一条 [通过]/[失败]，
+    /// 卡住时也能立刻知道卡在哪个页面、哪一步。
+    /// </para>
+    /// </summary>
+    private void SaveSelfCheckProgress(StringBuilder report)
+    {
+        try
+        {
+            Directory.CreateDirectory(_logDirectory);
+            File.WriteAllText(Path.Combine(_logDirectory, "selfcheck-progress.txt"),
+                report.ToString(), Encoding.UTF8);
+        }
+        catch
+        {
+            // 进度快照失败不影响自检本身
+        }
+    }
+
+    /// <summary>
     /// 自检看门狗上限（秒）。
     /// <para>
     /// 全量自检要构造全部菜单声明的界面（WCS/WMS/MES/IoT 约 150 页 + WhTech九大模块 324 页），
@@ -1978,9 +2008,18 @@ public partial class App : System.Windows.Application
     {
         var report = new StringBuilder();
         var failures = 0;
-
         // 挂给看门狗：真被超时强杀时，它要能把「已完成的部分」写进报告
         _selfCheckReportInProgress = report;
+
+        // 记下进来时的界面语言：多语言覆盖检查会反复 SetLanguage（写盘），结束时必须还原
+        try
+        {
+            _selfCheckLanguageBefore = _serviceProvider?.GetService<ILanguageService>()?.CurrentLanguage?.Code;
+        }
+        catch
+        {
+            _selfCheckLanguageBefore = null;
+        }
 
         // 抑制一切模态对话框：自检要依次触发几十个页面的命令，任何一次
         // MessageBox / ShowDialog 都会进入模态消息循环并永久阻塞自动化流程
@@ -2100,30 +2139,47 @@ public partial class App : System.Windows.Application
         // 5. 功能冒烟：真实数据库读写（界面构造通过 ≠ 功能可用，
         //    「点了没反应 / 提示数据库访问失败」的高发区在 Service → Repository → SQL 这一段）
         failures += await RunFunctionalSmokeAsync(report);
+        SaveSelfCheckProgress(report);
 
         // 6. 界面构造（含绑定错误捕获）
         failures += BuildAllViews(report, mainViewModel);
+        SaveSelfCheckProgress(report);
 
         // 7. 多语言覆盖：同一界面在两种语言下逐条比对可见文本
         //    （只验证菜单会变是不够的——表头、按钮、标签、提示都要跟着变）
         failures += CheckLanguageCoverage(report);
+        SaveSelfCheckProgress(report);
 
         // 7b. 多语言静态体检：扫描源码里的 lex:Loc/GetString 引用与 resx 键集。
         //     WPFLocalizeExtension 漏键不抛异常，界面只显示 "Key: Xxx"，运行时覆盖
         //     只有在恰好打开那一页时才发现；静态扫描在构建期就能兜住。
         failures += CheckLocalizationAudit(report);
+        SaveSelfCheckProgress(report);
 
         // 8. 命令级功能验证：真实触发每个 WCS 页面的按钮命令 + 构造弹窗。
         //    前三步都只能证明「页面能显示」，证明不了「按钮能按」——
         //    点新增卡死、表格空白这类问题恰好全部落在这一层。
         failures += await CheckWcsCommandsAsync(report);
+        SaveSelfCheckProgress(report);
 
         // 9. 菜单伸缩（尖括号按钮）：折叠态图标必须完整可见 + 分组收缩 + 可还原。
         //    这一层只有真实布局能验出来——纯数据检查看不出「68px 图标条里图标被缩进挤没」。
         failures += CheckSidebarToggle(report, mainViewModel);
+        SaveSelfCheckProgress(report);
 
         // 还原插件启停状态（自检可能通过「插件管理」页改过，必须收回去）
         RestorePluginEnabledState(pluginStateSnapshot, report);
+
+        // 语言也要还原：多语言检查是改偏好设置的，不还原会让用户下次启动界面变成日文
+        try
+        {
+            if (!string.IsNullOrEmpty(_selfCheckLanguageBefore))
+                _serviceProvider?.GetService<ILanguageService>()?.SetLanguage(_selfCheckLanguageBefore!);
+        }
+        catch
+        {
+            // 还原失败不改变自检结论，仅影响下次启动的界面语言
+        }
 
         report.AppendLine(new string('=', 66));
         report.AppendLine(failures == 0 ? "结论：全部通过" : $"结论：{failures} 项失败");
@@ -2922,6 +2978,12 @@ public partial class App : System.Windows.Application
         {
             foreach (var (name, type) in targets)
             {
+                // 进度埋点：这段是「N 页 × (1 种基准语言 + 每种探测语言) 次重建」，
+                // 单页数据量大的（库位一览 144 瓦片）一次就要几秒。不落进度的话，
+                // 外面只看到 CPU 满跑十几分钟，无法判断是慢还是卡在某一页。
+                report.AppendLine($"[信息] 多语言检查：{name}");
+                SaveSelfCheckProgress(report);
+
                 var element = CreateView(type);
                 if (element is null) continue;
 
@@ -3671,9 +3733,13 @@ public partial class App : System.Windows.Application
     private void SuppressPluginDialogs()
     {
         // 宿主编译期不引用任何插件程序集，这里按类型名反射找到插件侧开关。
-        // 目前只有视觉域需要（VM.Start 的工具栏命令大量使用模态 ShowDialog，
-        // 会卡死 --selfcheck / --click-nav / --shot-* 这类无人值守流程）。
+        // 有两处需要：视觉域（VM.Start 的工具栏命令大量用模态 ShowDialog）与
+        // WCS/WMS/MES/IoT 四家族（WcsWindowHelper.ShowMessage 确认框 + 新增/修改弹窗）。
+        // 任何一次 ShowDialog 都会进入模态消息循环并永久阻塞无人值守流程
+        //（--selfcheck / --click-nav / --shot-*），且不是异常，日志里看不出原因。
         // 找不到类型时静默跳过：插件未部署属于正常情况。
+
+        // 1) 视觉域
         try
         {
             var type = Type.GetType("VM.Start.Vision.VisionHostRuntime, VM.Start", throwOnError: false);
@@ -3684,6 +3750,23 @@ public partial class App : System.Windows.Application
         catch
         {
             // 抑制失败不影响自检本身，命令侧还有「--click-nav」等命令行探测兜底
+        }
+
+        // 2) WCS 家族（WMS / MES / IoT 共用同一份 Common/WcsWindowHelper）
+        try
+        {
+            var helper = AppDomain.CurrentDomain.GetAssemblies()
+                .Where(a => a.GetName().Name?.StartsWith("WhTechGP.Plugins.", StringComparison.OrdinalIgnoreCase) == true)
+                .Select(a => a.GetType("WhTechGP.Plugins.Wcs.Common.WcsWindowHelper", throwOnError: false))
+                .FirstOrDefault(t => t is not null);
+
+            var prop = helper?.GetProperty("SuppressDialogs",
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+            if (prop is not null && prop.CanWrite) prop.SetValue(null, true);
+        }
+        catch
+        {
+            // 同上：抑制失败不应该让自检本身失败
         }
     }
 
@@ -3751,8 +3834,15 @@ public partial class App : System.Windows.Application
     /// </summary>
     private static bool IsWcsFamilyType(string typeName)
     {
-        // 平台化后已移除 WCS 等业务插件家族，恒为 false。
-        return false;
+        // WCS / WMS / MES / IoT 四个业务子系统插件的命名空间前缀。
+        // 用「显式清单 + 前缀」匹配，而不是 Contains 子串：
+        // 后者会把 WhTechGP.Plugins.Wcs 里的偶然子串也算进来，新增模块时还得逐个补词。
+        // 这些页面共享 WcsCrudViewModel<T> / WcsPageViewModel 基类，
+        // 命令级验证（刷新、增删改、弹窗构造）只对它们有意义。
+        return typeName.StartsWith("WhTechGP.Plugins.Wcs.", StringComparison.Ordinal)
+               || typeName.StartsWith("WhTechGP.Plugins.Wms.", StringComparison.Ordinal)
+               || typeName.StartsWith("WhTechGP.Plugins.Mes.", StringComparison.Ordinal)
+               || typeName.StartsWith("WhTechGP.Plugins.Iot.", StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -3890,9 +3980,18 @@ public partial class App : System.Windows.Application
 
             // 数据库菜单声明的视图（WCS 插件全部走这条路：菜单由 DbInitializer 落库，
             // 插件自身 GetMenus() 返回空，只扫 IMenuContributor 会漏掉全部 WCS 页面）
+            var menuViewIndex = 0;
             foreach (var wpfTypeName in GetMenuViewTypeNames())
             {
                 if (string.IsNullOrWhiteSpace(wpfTypeName)) continue;
+
+                // 每 5 页落一次进度：几十页的重型页面（库位一览 144 个瓦片、站台监控实时卡片）
+                // 单页就要几秒，不落进度时外面只看到 CPU 满跑，无从判断是不是卡死。
+                if (++menuViewIndex % 5 == 0)
+                {
+                    report.AppendLine($"[信息] 界面构造进度：{menuViewIndex} 页已处理（当前 {wpfTypeName}）");
+                    SaveSelfCheckProgress(report);
+                }
 
                 // 约定键不是页面类型：pane: = 激活插件注册的停靠面板（内容工厂单例），
                 // action: = 执行插件登记的菜单动作。两类都没有 WPF 视图类型，跳过解析。
@@ -4428,8 +4527,8 @@ public partial class App : System.Windows.Application
     }
 
     /// <summary>
-    /// 顶栏大模块的结构断言：数量必须为 2、名称已本地化、入口一个都不能丢、
-    /// WCS 系统的两级菜单结构必须保留、系统管理下不允许出现重名菜单。
+    /// 顶栏大模块的结构断言：数量必须与配置一致（系统管理 + 视觉 + WCS/WMS/MES/IoT）、
+    /// 名称已本地化、入口一个都不能丢、业务子系统模块下有页面、系统管理下不允许出现重名菜单。
     /// </summary>
     private int CheckTopModules(
         StringBuilder report,
@@ -4448,21 +4547,28 @@ public partial class App : System.Windows.Application
             report.AppendLine($"[失败] 顶栏大模块：期望 {expectedModuleCount} 个，实际 {modules.Count} 个（{string.Join("、", modules.Select(m => m.DisplayName))}）");
         }
 
-        // 平台化：业务子系统插件已全部移除，顶栏只应保留「系统管理」一个平台模块。
+        // 业务子系统（WCS / WMS / MES / IoT）已随插件回归解决方案，顶栏应为
+        // 「系统管理 + 视觉 + 四个业务子系统」。断言改为「平台模块在、四个子系统模块也在」：
+        // 原先的「不许出现子系统按钮」是平台化期间的临时约束，迁移后必须反过来验，
+        // 否则插件装上了、菜单种下了，顶栏却少一格这件事没人发现。
         var hasSystem = modules.Any(m => string.Equals(m.ResourceKey, MenuModuleProjection.SystemModuleResourceKey, StringComparison.Ordinal));
-        var removedModuleKeys = new[]
+        var subsystemModuleKeys = new[]
         {
             MenuModuleProjection.WcsModuleResourceKey, MenuModuleProjection.WmsModuleResourceKey,
             MenuModuleProjection.MesModuleResourceKey, MenuModuleProjection.IotModuleResourceKey,
         };
-        var hasRemovedModule = modules.Any(m => removedModuleKeys.Contains(m.ResourceKey, StringComparer.OrdinalIgnoreCase));
+        var presentSubsystems = modules
+            .Where(m => subsystemModuleKeys.Contains(m.ResourceKey, StringComparer.OrdinalIgnoreCase))
+            .ToList();
 
-        if (hasSystem && !hasRemovedModule)
-            report.AppendLine("[通过] 顶栏大模块：仅含「系统管理」平台模块，无残留业务子系统按钮");
+        if (hasSystem && presentSubsystems.Count == subsystemModuleKeys.Length)
+            report.AppendLine("[通过] 顶栏大模块：系统管理 + 四个业务子系统齐备（WCS / WMS / MES / IoT）");
         else
         {
             failures++;
-            report.AppendLine($"[失败] 顶栏大模块：系统管理={hasSystem}，仍残留业务子系统按钮={hasRemovedModule}");
+            report.AppendLine($"[失败] 顶栏大模块：系统管理={hasSystem}，" +
+                              $"业务子系统 {presentSubsystems.Count}/{subsystemModuleKeys.Length} 个" +
+                              $"（{string.Join("、", presentSubsystems.Select(m => m.DisplayName))}）");
         }
 
         if (modules.All(m => !string.IsNullOrWhiteSpace(m.DisplayName)))
@@ -4505,14 +4611,30 @@ public partial class App : System.Windows.Application
             report.AppendLine($"[失败] 顶栏大模块：菜单入口数量不符（真实 {expected.Count} / 投影 {projectedLeaves.Count}）");
         }
 
-        // 平台化：业务子系统两级菜单检查不再适用，改为确认无子系统模块参与投影。
-        var removedModules = modules.Where(m => removedModuleKeys.Contains(m.ResourceKey, StringComparer.OrdinalIgnoreCase)).ToList();
-        if (removedModules.Count == 0)
-            report.AppendLine("[通过] 顶栏大模块：无 WCS/WMS/MES/IoT 子系统模块参与投影");
-        else
+        // 子系统模块的两级菜单：WCS / WMS / MES / IoT 都有自己的「分组 → 页面」结构，
+        // 且每个叶子都必须带可解析的页面类型 —— 少一个就是「点了没反应」的死链。
+        var subsystemLeaves = new List<NavigationItem>();
+        foreach (var module in presentSubsystems)
+        {
+            var leaves = new List<NavigationItem>();
+            CollectLeaves(module, leaves);
+            subsystemLeaves.AddRange(leaves.Where(i => !string.IsNullOrWhiteSpace(i.WpfTypeName)));
+        }
+
+        if (presentSubsystems.Count == 0)
         {
             failures++;
-            report.AppendLine($"[失败] 顶栏大模块：仍投影出 {removedModules.Count} 个子系统模块（{string.Join("、", removedModules.Select(m => m.DisplayName))}）");
+            report.AppendLine("[失败] 顶栏大模块：未投影出任何业务子系统模块（插件未加载或菜单未落库）");
+        }
+        else if (subsystemLeaves.Count == 0)
+        {
+            failures++;
+            report.AppendLine("[失败] 顶栏大模块：业务子系统模块下没有任何页面入口");
+        }
+        else
+        {
+            report.AppendLine($"[通过] 顶栏大模块：业务子系统共 {subsystemLeaves.Count} 个页面入口" +
+                              $"（{string.Join("、", presentSubsystems.Select(m => $"{m.DisplayName} {m.Children.Count} 组"))}）");
         }
 
         // 「系统管理」下不允许重名：原先宿主与 WCS 各有一个「日志管理」，
@@ -4607,17 +4729,20 @@ public partial class App : System.Windows.Application
                 report.AppendLine($"[失败] 顶栏切模块：折叠图标条未跟随变化（{systemIcons} / {wcsIcons}）");
             }
 
-            // 系统管理下必须能看到「用户管理」这类系统页面
-            var systemHasUserPage = systemSidebar.Any(i =>
-                string.Equals(i.ResourceKey, "Menu.UserManagement", StringComparison.Ordinal)
-                || string.Equals(i.ResourceKey, "Menu.Wcs.User", StringComparison.Ordinal));
+            // 系统管理模块必须同时挂上「平台页」与「业务子系统里的组织页」：
+            // 平台侧是 Menu.RoleManagement / Menu.Plugins，WCS 侧是 Menu.Wcs.Department。
+            // 用户管理页随插件移除，已不再是判据（原先断言 Menu.UserManagement 会永远失败）。
+            var systemPageKeys = new[] { "Menu.RoleManagement", "Menu.Plugins", "Menu.Wcs.Department" };
+            var missingSystemPages = systemPageKeys
+                .Where(k => !systemSidebar.Any(i => string.Equals(i.ResourceKey, k, StringComparison.Ordinal)))
+                .ToList();
 
-            if (systemHasUserPage)
-                report.AppendLine($"[通过] 顶栏切模块：{system.DisplayName} 下能看到用户管理入口");
+            if (missingSystemPages.Count == 0)
+                report.AppendLine($"[通过] 顶栏切模块：{system.DisplayName} 下平台页与组织页齐备（角色权限 / 插件管理 / 部门管理）");
             else
             {
                 failures++;
-                report.AppendLine($"[失败] 顶栏切模块：{system.DisplayName} 下找不到用户管理入口");
+                report.AppendLine($"[失败] 顶栏切模块：{system.DisplayName} 下缺少入口 {string.Join("、", missingSystemPages)}");
             }
 
             // WCS 系统下必须有带子项的分组（两级菜单的一级）

@@ -1335,11 +1335,14 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#FFFFFF" />
+                            <!-- 不能硬编码 #FFFFFF：暗色主题下标签条本身是深色，
+                                 白底 + 选中态的浅色文字会变成「白底白字」，文字直接消失。
+                                 统一走令牌——浅色主题下 Card 就是白色，观感与原先一致。 -->
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Gp.Brush.Card}" />
                             <Setter TargetName="CloseBtn" Property="Visibility" Value="Visible" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="#FFFFFF" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Gp.Brush.Page}" />
                             <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Gp.Brush.Primary}" />
                             <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextPrimary}" />
                             <Setter TargetName="CloseBtn" Property="Visibility" Value="Visible" />

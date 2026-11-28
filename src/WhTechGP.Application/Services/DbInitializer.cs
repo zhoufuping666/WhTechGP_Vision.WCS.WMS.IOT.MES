@@ -217,6 +217,10 @@ public partial class DbInitializer : IDbInitializer
             {q("Source")} {Text(64)} NOT NULL DEFAULT 'Vision',
             {q("CreatedAt")} {DateTimeType()} NOT NULL");
 
+        // 业务子系统表（WCS / WMS / MES / IoT，wcs_* / wms_* / mes_* / iot_* 前缀）。
+        // 拆分在 DbInitializer.Subsystems.cs：这些表的变更节奏与平台表完全不同。
+        await CreateSubsystemTablesAsync(conn);
+
     }
 
     /// <summary>老库平滑升级：缺列则补。三种库都不支持 ADD COLUMN IF NOT EXISTS，只能先查后加。</summary>
@@ -238,62 +242,17 @@ public partial class DbInitializer : IDbInitializer
         // 所以唯一约束也应该建在 ResourceKey 上。
         // 同一大模块内的重名仍然由 EnsureMenuAsync 的回退分支合并掉，界面不会出现重名项。
         await MigrateMenuUniqueIndexAsync(conn);
-        await MigrateSystemMenuKeysAsync(conn);
+        // 菜单资源键迁移（Menu.Wcs.Department → Menu.System.Department）已停用：
+        // WCS 子系统重新接入后，部门/岗位/字典/通知/操作日志/登录日志这 6 页是 WCS 插件的
+        // 真实页面（wcs_* 表），资源键必须留在 Menu.Wcs.* 下；若继续改名，紧接着的
+        // PurgeRemovedSubsystemMenusAsync 会按 Menu.System.* 名单把它们全部删掉——
+        // 表现为启动一次少 6 个菜单。平台自己的同名页已各自有 Menu.System.* 键，不需要这条桥。
         await EnsureUniqueIndexAsync(conn, "roles", "uk_role_code", "RoleCode");
         await EnsureUniqueIndexAsync(conn, "users", "uk_user_name", "UserName");
         await EnsureUniqueIndexAsync(conn, "role_menus", "uk_role_menu", "RoleId", "MenuId");
         await EnsureUniqueIndexAsync(conn, "user_roles", "uk_user_role", "UserId", "RoleId");
         await EnsureUniqueIndexAsync(conn, "user_menus", "uk_user_menu", "UserId", "MenuId");
         await EnsureUniqueIndexAsync(conn, "role_permissions", "uk_role_permission", "RoleId", "PermissionCode");
-    }
-
-    /// <summary>
-    /// 平台管理页的资源键迁移：<c>Menu.Wcs.*</c> → <c>Menu.System.*</c>。
-    /// <para>
-    /// 部门 / 岗位 / 字典 / 通知公告 / 操作日志 / 登录日志 6 页维护的是平台自身的
-    /// 组织与运行数据（2026-10 两平台一致性比对 P1：这 6 项已实现但被放在 WCS 插件内），
-    /// 它们的归属大模块应当是「系统管理」。资源键是菜单的稳定标识，
-    /// 种子按它幂等，**不先把老库的键改掉就会插出 6 条重复菜单**
-    ///（老行 + 新行，用户看到两个「部门管理」，点哪个都可能没数据）。
-    /// </para>
-    /// <para>
-    /// 只改 ResourceKey、不碰 Id，所以 <c>role_menus</c> 里按 MenuId 授的权不受影响。
-    /// </para>
-    /// </summary>
-    private async Task MigrateSystemMenuKeysAsync(IDbConnection conn)
-    {
-        // 老键 → 新键（只列平台管理页；参数设置仍属 WCS，不动）
-        (string Old, string New)[] renames =
-        {
-            ("Menu.Wcs.Department", "Menu.System.Department"),
-            ("Menu.Wcs.Post", "Menu.System.Post"),
-            ("Menu.Wcs.Dict", "Menu.System.Dict"),
-            ("Menu.Wcs.Notice", "Menu.System.Notice"),
-            ("Menu.Wcs.OperLog", "Menu.System.OperLog"),
-            ("Menu.Wcs.LoginLog", "Menu.System.LoginLog"),
-        };
-
-        try
-        {
-            // 菜单表可能还没建（全新库时本方法先于建表执行），此时无事可做
-            var exists = await conn.ExecuteScalarAsync<object>(D.TableExistsSql("menus"));
-            if (exists is null || Convert.ToInt64(exists) == 0) return;
-
-            foreach (var (oldKey, newKey) in renames)
-            {
-                var rows = await conn.ExecuteAsync(
-                    $"UPDATE {D.Quote("menus")} SET {D.Quote("ResourceKey")} = @NewKey " +
-                    $"WHERE {D.Quote("ResourceKey")} = @OldKey",
-                    new { NewKey = newKey, OldKey = oldKey });
-
-                if (rows > 0)
-                    _logger?.LogInformation("菜单资源键迁移：{Old} → {New}（{Rows} 行）", oldKey, newKey, rows);
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger?.LogWarning(ex, "菜单资源键迁移失败（不影响启动）");
-        }
     }
 
     /// <summary>
@@ -440,6 +399,11 @@ public partial class DbInitializer : IDbInitializer
                      .Concat(seededMenus.Where(s => PlatformCatalog.IsSeedGrantedTo(s.Seed, "user"))
                                         .Select(s => s.Id)))
             await EnsureRoleMenuAsync(conn, userRoleId, menuId);
+
+        // —— 业务子系统（WCS / WMS / MES / IoT）：菜单树 + 演示数据 ——
+        // 必须在 RepairMisplacedMenusAsync 之前跑：那一步按「同名根 + 本模块」归还错挂的页面，
+        // 需要每个模块自己的同名根（WMS 与 MES 都有的「基础数据」「仓库管理」）已经落库。
+        await SeedSubsystemsAsync(conn, adminRoleId);
 
         // 菜单种子全部跑完后，归还「被同名分组认领走」的页面。
         // 必须在最后做：此时每个模块自己的同名根都已经存在，才有地方可还。

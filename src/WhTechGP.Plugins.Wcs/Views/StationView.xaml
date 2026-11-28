@@ -1,0 +1,8 @@
+<UserControl x:Class="WhTechGP.Plugins.Wcs.Views.StationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:common="clr-namespace:WhTechGP.Plugins.Wcs.Common.Views"
+             TextElement.FontSize="{DynamicResource AppBaseFontSize}">
+    <!-- 站台页支持「复制新增」（同一站台往往成组配置，编码/坐标微调即可）。 -->
+    <common:WcsCrudView />
+</UserControl>

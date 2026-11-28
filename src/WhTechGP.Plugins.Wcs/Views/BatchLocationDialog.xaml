@@ -1,0 +1,152 @@
+﻿<Window x:Class="WhTechGP.Plugins.Wcs.Views.BatchLocationDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:lex="http://wpflocalizeextension.codeplex.com"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="{Binding Title}"
+        Width="640" Height="640"
+        MinWidth="560" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        UseLayoutRounding="True"
+        Background="{DynamicResource Gp.Brush.Page}"
+        TextElement.Foreground="{DynamicResource Gp.Brush.TextPrimary}"
+        TextElement.FontSize="{DynamicResource AppBaseFontSize}">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/WhTechGP.Plugins.Wcs;component/Common/Themes/WcsStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Text="{Binding Title}" Style="{StaticResource WcsPageTitleStyle}"
+                       Margin="0,0,0,16" />
+
+            <!-- ===== 归属 ===== -->
+            <Border Grid.Row="1" Style="{StaticResource WcsQueryPanelStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                        <TextBlock Text="{lex:Loc Wcs.F.Warehouse}" Style="{StaticResource WcsFormLabelStyle}" />
+                        <ComboBox ItemsSource="{Binding WarehouseOptions}"
+                                  SelectedItem="{Binding SelectedWarehouse, Mode=TwoWay}"
+                                  DisplayMemberPath="Text" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="{lex:Loc Wcs.F.Aisle}" Style="{StaticResource WcsFormLabelStyle}" />
+                        <ComboBox ItemsSource="{Binding AisleOptions}"
+                                  SelectedItem="{Binding SelectedAisle, Mode=TwoWay}"
+                                  DisplayMemberPath="Text" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ===== X / Y / Z 区间 ===== -->
+            <TextBlock Grid.Row="2" Text="{lex:Loc Wcs.M.BatchRangeHint}" FontSize="13"
+                       Margin="0,0,0,8"
+                       Foreground="{DynamicResource MaterialDesign.Brush.ForegroundLight}" />
+
+            <Border Grid.Row="3" Style="{StaticResource WcsQueryPanelStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- X -->
+                    <TextBlock Grid.Column="0" Text="{lex:Loc Wcs.F.X}" VerticalAlignment="Center"
+                               Margin="0,0,8,0" FontWeight="SemiBold" />
+                    <Grid Grid.Column="1" Margin="0,0,20,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" Text="{Binding XFrom, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Grid.Column="1" Text="~" VerticalAlignment="Center" Margin="8,0" />
+                        <TextBox Grid.Column="2" Text="{Binding XTo, UpdateSourceTrigger=PropertyChanged}" />
+                    </Grid>
+
+                    <!-- Y -->
+                    <TextBlock Grid.Column="2" Text="{lex:Loc Wcs.F.Y}" VerticalAlignment="Center"
+                               Margin="0,0,8,0" FontWeight="SemiBold" />
+                    <Grid Grid.Column="3">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" Text="{Binding YFrom, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Grid.Column="1" Text="~" VerticalAlignment="Center" Margin="8,0" />
+                        <TextBox Grid.Column="2" Text="{Binding YTo, UpdateSourceTrigger=PropertyChanged}" />
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="4" Style="{StaticResource WcsQueryPanelStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" Text="{lex:Loc Wcs.F.Z}" VerticalAlignment="Center"
+                               Margin="0,0,8,0" FontWeight="SemiBold" />
+                    <Grid Grid.Column="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" Text="{Binding ZFrom, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Grid.Column="1" Text="~" VerticalAlignment="Center" Margin="8,0" />
+                        <TextBox Grid.Column="2" Text="{Binding ZTo, UpdateSourceTrigger=PropertyChanged}" />
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- ===== 编码格式 + 预览 + 错误 ===== -->
+            <StackPanel Grid.Row="5">
+                <TextBlock Text="{lex:Loc Wcs.F.CodeFormat}" Style="{StaticResource WcsFormLabelStyle}" />
+                <TextBox Text="{Binding CodeFormat, UpdateSourceTrigger=PropertyChanged}" />
+
+                <!-- 预览：区间配错一次会生成上万条脏数据，所以生成前必须让用户看到规模 -->
+                <Border Margin="0,12,0,0" CornerRadius="6" Padding="12,10"
+                        Background="{DynamicResource Gp.Brush.WarningBg}" BorderBrush="{DynamicResource Gp.Brush.WarningBorder}" BorderThickness="1">
+                    <TextBlock Text="{Binding PreviewText}" TextWrapping="Wrap" Foreground="{DynamicResource Gp.Brush.Warning}" />
+                </Border>
+
+                <TextBlock Text="{Binding ErrorMessage}" Margin="0,10,0,0" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Gp.Brush.Danger}"
+                           Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}" />
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                    <Button Content="{lex:Loc Wcs.A.Cancel}" Command="{Binding CancelCommand}"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Padding="20,6" Margin="0,0,12,0" />
+                    <Button Content="{lex:Loc Wcs.A.Save}" Command="{Binding ConfirmCommand}"
+                            Style="{StaticResource MaterialDesignRaisedButton}" Padding="20,6" />
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</Window>

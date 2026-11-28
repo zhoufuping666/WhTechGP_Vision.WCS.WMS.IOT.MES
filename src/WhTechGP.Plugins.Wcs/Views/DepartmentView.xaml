@@ -1,0 +1,49 @@
+<UserControl x:Class="WhTechGP.Plugins.Wcs.Views.DepartmentView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lex="http://wpflocalizeextension.codeplex.com"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:common="clr-namespace:WhTechGP.Plugins.Wcs.Common.Views"
+             xmlns:vm="clr-namespace:WhTechGP.Plugins.Wcs.ViewModels"
+             TextElement.FontSize="{DynamicResource AppBaseFontSize}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/WhTechGP.Plugins.Wcs;component/Common/Themes/WcsStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- 递归渲染货主层级：货主分几层由数据决定，模板必须能自引用 -->
+            <HierarchicalDataTemplate x:Key="DepartmentNodeTemplate"
+                                      DataType="{x:Type vm:DepartmentNode}"
+                                      ItemsSource="{Binding Children}">
+                <StackPanel Orientation="Horizontal" Margin="0,2">
+                    <materialDesign:PackIcon Kind="Domain" Width="16" Height="16" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Name}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </HierarchicalDataTemplate>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ===== 左侧货主树 ===== -->
+        <Border Grid.Column="0" Style="{StaticResource WcsTreePanelStyle}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="{lex:Loc Wcs.P.Department}"
+                           FontWeight="SemiBold" Margin="4,4,4,10" />
+
+                <TreeView ItemsSource="{Binding Tree}"
+                          SelectedItemChanged="Tree_SelectedItemChanged"
+                          ItemTemplate="{StaticResource DepartmentNodeTemplate}"
+                          BorderThickness="0" Background="Transparent" />
+            </DockPanel>
+        </Border>
+
+        <!-- ===== 右侧当前货主及其子级列表 ===== -->
+        <common:WcsCrudView Grid.Column="1" />
+    </Grid>
+</UserControl>

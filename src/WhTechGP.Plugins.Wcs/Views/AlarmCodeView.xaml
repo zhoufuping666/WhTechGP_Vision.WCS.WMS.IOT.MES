@@ -1,0 +1,8 @@
+<UserControl x:Class="WhTechGP.Plugins.Wcs.Views.AlarmCodeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:common="clr-namespace:WhTechGP.Plugins.Wcs.Common.Views"
+             TextElement.FontSize="{DynamicResource AppBaseFontSize}">
+    <!-- 基础信息 → 报警代码：列与表单全部由 ViewModel 的字段定义驱动，视图只做一层包装。 -->
+    <common:WcsCrudView />
+</UserControl>

@@ -183,6 +183,12 @@ public partial class MainViewModel : ObservableObject, IDisposable
 
     [ObservableProperty] private double _sidebarWidth = 240;
 
+    /// <summary>
+    /// 侧栏展开态允许的最小宽度。低于此值，WCS/WMS/MES 的 6 字菜单项
+    /// （如「物料产品管理」「采购入库单」）就连省略号都挤不下，只能被迫截断。
+    /// </summary>
+    public const double MinSidebarWidth = 200;
+
     /// <summary>侧栏实际列宽（折叠时收窄为图标条）。</summary>
     public double SidebarColumnWidth => IsSidebarCollapsed ? 68 : SidebarWidth;
 
@@ -256,7 +262,10 @@ public partial class MainViewModel : ObservableObject, IDisposable
         // 布局偏好：侧栏折叠与宽度
         _isSidebarCollapsed = preferences.Get(PreferenceKeys.SidebarCollapsed, false);
         _sidebarWidth = preferences.Get(PreferenceKeys.SidebarWidth, 240d);
-        if (_sidebarWidth < 160) _sidebarWidth = 240;
+        // 下限 200：侧栏内要显示「物料产品管理」这类 6 字菜单项。
+        // 展开态竖滚动条还要吃掉约 17px，200 以下就只剩 ~88px 可写字距，
+        // 6 字标签会被压到必须省略（160 时连 5 字都勉强）。
+        if (_sidebarWidth < MinSidebarWidth) _sidebarWidth = 240;
 
         Workspace.ActiveDocumentChanged += (_, _) =>
         {
@@ -264,6 +273,9 @@ public partial class MainViewModel : ObservableObject, IDisposable
                 ? L("StatusReady")
                 : string.Format(L("Main.CurrentPage"), Workspace.ActiveDocument?.Title);
             OnPropertyChanged(nameof(ActiveDocumentTitle));
+
+            // 标签页/相邻页切换后把侧栏高亮拉回当前页（详见方法注释）。
+            SyncMenuSelectionToActiveDocument();
         };
 
         _clockTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -566,6 +578,13 @@ public partial class MainViewModel : ObservableObject, IDisposable
     private bool _suppressModuleAutoOpen;
 
     /// <summary>
+    /// 「活动页 → 侧栏高亮」反向同步正在写 <see cref="SelectedMenuItem"/>。
+    /// 置位时 <see cref="OnSelectedMenuItemChanged"/> 只改高亮、不再打开页面——
+    /// 目标页本来就是当前活动页，重复 Open 会再 Activate 一轮并和 ActiveDocumentChanged 互相触发。
+    /// </summary>
+    private bool _syncingMenuFromDocument;
+
+    /// <summary>
     /// 打开该模块的第一个可点击页面（已打开则不重复抢占标签）。
     /// <para>
     /// 只对「插件贡献的首屏」生效（WpfTypeName 为 <c>pane:</c> / <c>pane-group:</c> 约定），
@@ -673,6 +692,73 @@ public partial class MainViewModel : ObservableObject, IDisposable
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// 活动页 → 侧栏高亮的反向同步。
+    /// <para>
+    /// 点标签页切换、或关掉标签后 AvalonDock 自动把相邻页切成活动页时，只有工作区换了页，
+    /// 侧栏仍停在原菜单项上 —— 用户看到「内容已经换了，左边还亮着上一个页面」。
+    /// 这里按 <see cref="PaneViewModel.ContentId"/> 反查菜单项（菜单页的 WpfTypeName 就是面板 ContentId，
+    /// 面板型菜单带 <c>pane:</c> 前缀需要剥掉再比），命中就同步顶栏模块与侧栏高亮。
+    /// </para>
+    /// <para>
+    /// 同步时不重复走 <see cref="OnSelectedMenuItemChanged"/> 的打开逻辑：能匹配上的页面
+    /// 此刻已经是活动页，再 Open 一次只会白白 Activate 一轮（还会和 ActiveDocumentChanged 互踢）。
+    /// </para>
+    /// </summary>
+    private void SyncMenuSelectionToActiveDocument()
+    {
+        var active = Workspace.ActiveDocument;
+        if (active is null || string.IsNullOrWhiteSpace(active.ContentId)) return;
+
+        var target = FindMenuItemByContentId(MenuItems, active.ContentId);
+        if (target is null || ReferenceEquals(target, SelectedMenuItem)) return;
+        if (target.IsGroup) return;
+
+        // 先切模块：模块变了侧栏会重建，高亮要落在重建后的树上，
+        // 所以 SetMenuSelection 必须在 SelectedModule 之后调用。
+        var module = FindTopLevelAncestor(target);
+        if (module is not null && !ReferenceEquals(module, SelectedModule))
+            SelectedModule = module;
+
+        SetMenuSelection(MenuItems, target);
+
+        _syncingMenuFromDocument = true;
+        try
+        {
+            SelectedMenuItem = target;
+        }
+        finally
+        {
+            _syncingMenuFromDocument = false;
+        }
+    }
+
+    /// <summary>按面板 ContentId 在菜单树里找对应菜单项（面板型菜单剥掉 <c>pane:</c> 前缀再比）。</summary>
+    private static NavigationItem? FindMenuItemByContentId(IEnumerable<NavigationItem> items, string contentId)
+    {
+        foreach (var item in items)
+        {
+            var typeName = item.WpfTypeName;
+            if (!string.IsNullOrWhiteSpace(typeName) && !item.IsGroup)
+            {
+                if (string.Equals(typeName, contentId, StringComparison.OrdinalIgnoreCase))
+                    return item;
+
+                if (typeName.StartsWith(WorkspaceService.PaneKeyPrefix, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(typeName[WorkspaceService.PaneKeyPrefix.Length..], contentId,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    return item;
+                }
+            }
+
+            var hit = FindMenuItemByContentId(item.Children, contentId);
+            if (hit is not null) return hit;
+        }
+
+        return null;
     }
 
     /// <summary>
@@ -1001,7 +1087,8 @@ public partial class MainViewModel : ObservableObject, IDisposable
 
     partial void OnSidebarWidthChanged(double value)
     {
-        if (value < 160) return;
+        // 拖到 MinSidebarWidth 以下不再落盘（列宽仍随拖动变化，只是不记住）。
+        if (value < MinSidebarWidth) return;
         _preferences.Set(PreferenceKeys.SidebarWidth, value);
         OnPropertyChanged(nameof(SidebarColumnWidth));
     }
@@ -1036,6 +1123,9 @@ public partial class MainViewModel : ObservableObject, IDisposable
     partial void OnSelectedMenuItemChanged(NavigationItem? value)
     {
         if (value is null || value.IsGroup) return;
+
+        // 由「活动页反向同步」写进来的选中项：目标页已经是活动页，不要再打开一遍。
+        if (_syncingMenuFromDocument) return;
 
         // 动作型菜单（action: 前缀）：由插件登记的执行体处理，不进入页面导航。
         // 典型如视觉插件的「新建方案 / 运行一次 / 相机设置」——它们是命令与弹窗，没有可停靠页面。

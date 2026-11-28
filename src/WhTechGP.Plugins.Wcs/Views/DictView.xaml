@@ -1,0 +1,62 @@
+<UserControl x:Class="WhTechGP.Plugins.Wcs.Views.DictView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lex="http://wpflocalizeextension.codeplex.com"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:common="clr-namespace:WhTechGP.Plugins.Wcs.Common.Views"
+             TextElement.FontSize="{DynamicResource AppBaseFontSize}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/WhTechGP.Plugins.Wcs;component/Common/Themes/WcsStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ===== 上：字典类型列表（沿用通用 CRUD 视图，工具栏自带「刷新缓存」） ===== -->
+        <common:WcsCrudView Grid.Row="0" />
+
+        <!-- ===== 下：选中字典类型下的明细 =====
+             GridSplitter 让用户能按屏幕高度自己调比例：现场笔记本屏小，明细区常年被挤扁。 -->
+        <GridSplitter Grid.Row="1" Height="6" HorizontalAlignment="Stretch"
+                      Background="Transparent" ResizeBehavior="PreviousAndNext" />
+
+        <Border Grid.Row="1" Margin="20,0,20,20" CornerRadius="6" Padding="12,10"
+                Background="{DynamicResource MaterialDesign.Brush.Background}"
+                BorderBrush="{DynamicResource MaterialDesign.Brush.TextBox.Border}" BorderThickness="1">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="0,0,0,8">
+                    <TextBlock DockPanel.Dock="Left" Text="{lex:Loc Wcs.F.DictData}"
+                               FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock DockPanel.Dock="Left" Margin="8,0,0,0" VerticalAlignment="Center"
+                               FontSize="12"
+                               Foreground="{DynamicResource MaterialDesign.Brush.ForegroundLight}">
+                        <Run Text="(" /><Run Text="{Binding DataItemsCount, Mode=OneWay}" /><Run Text=")" />
+                    </TextBlock>
+                    <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="12"
+                               Text="{lex:Loc Wcs.M.DictDataHint}"
+                               Foreground="{DynamicResource MaterialDesign.Brush.ForegroundLight}" />
+                </DockPanel>
+
+                <DataGrid ItemsSource="{Binding DataItems}"
+                          SelectedItem="{Binding SelectedData, Mode=TwoWay}"
+                          Style="{StaticResource WcsDataGridStyle}"
+                          MaxHeight="260">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{lex:Loc Wcs.F.DictLabel}" Binding="{Binding Label}" Width="200" />
+                        <DataGridTextColumn Header="{lex:Loc Wcs.F.DictValue}" Binding="{Binding Value}" Width="180" />
+                        <DataGridTextColumn Header="{lex:Loc Wcs.F.ListClass}" Binding="{Binding ListClass}" Width="110" />
+                        <DataGridTextColumn Header="{lex:Loc Wcs.F.Sort}" Binding="{Binding Sort}" Width="80" />
+                        <DataGridCheckBoxColumn Header="{lex:Loc Wcs.F.Enabled}" Binding="{Binding IsEnabled}" Width="80" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

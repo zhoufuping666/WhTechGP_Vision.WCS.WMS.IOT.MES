@@ -27,16 +27,26 @@
          ========================================================================================== -->
 
     <Window.Resources>
-        <!-- ===== 侧栏（展开态）菜单项：图标 + 文字 ===== -->
+        <!-- ===== 侧栏（展开态）菜单项：图标 + 文字 =====
+             这里必须是 Grid（Auto + *），不能用横向 StackPanel：
+             StackPanel 在测量时给子元素的是无限宽度，TextBlock 会把「完整文字宽度」
+             当作自身期望宽度报上去，TextTrimming 永远没有触发条件，
+             最后被 ScrollViewer 的可视区直接硬裁 —— 表现为「物料产品管」这种半个字被切掉、
+             且没有省略号。改成 * 列后文字拿到确定宽度，CharacterEllipsis 才真正生效。 -->
         <HierarchicalDataTemplate x:Key="MenuItemTemplate"
                                   DataType="{x:Type models:NavigationItem}"
                                   ItemsSource="{Binding Children}">
-            <StackPanel Orientation="Horizontal" ToolTip="{Binding DisplayName}">
-                <materialDesign:PackIcon Kind="{Binding Icon, Converter={StaticResource StringToPackIconKindConverter}}"
+            <Grid ToolTip="{Binding DisplayName}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <materialDesign:PackIcon Grid.Column="0"
+                                         Kind="{Binding Icon, Converter={StaticResource StringToPackIconKindConverter}}"
                                          Width="17" Height="17" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding DisplayName}" Margin="9,0,0,0" VerticalAlignment="Center"
+                <TextBlock Grid.Column="1" Text="{Binding DisplayName}" Margin="9,0,4,0" VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis" />
-            </StackPanel>
+            </Grid>
         </HierarchicalDataTemplate>
 
         <DataTemplate x:Key="ViewMenuItemTemplate" DataType="{x:Type vm:PaneViewModel}">

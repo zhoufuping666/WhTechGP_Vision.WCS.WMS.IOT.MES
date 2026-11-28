@@ -1,0 +1,8 @@
+<UserControl x:Class="WhTechGP.Plugins.Wcs.Views.StationLogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:common="clr-namespace:WhTechGP.Plugins.Wcs.Common.Views"
+             TextElement.FontSize="{DynamicResource AppBaseFontSize}">
+    <!-- 任务监控 → 站台日志：列由 ViewModel 的字段定义驱动。 -->
+    <common:WcsCrudView />
+</UserControl>

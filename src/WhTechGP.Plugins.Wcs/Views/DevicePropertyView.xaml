@@ -1,0 +1,77 @@
+﻿<UserControl x:Class="WhTechGP.Plugins.Wcs.Views.DevicePropertyView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lex="http://wpflocalizeextension.codeplex.com"
+             xmlns:common="clr-namespace:WhTechGP.Plugins.Wcs.Common.Views"
+             TextElement.FontSize="{DynamicResource AppBaseFontSize}">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/WhTechGP.Plugins.Wcs;component/Common/Themes/WcsStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ===== 设备控制中心看板 =====
+             先把「有多少设备、多少在线、多少故障」摆在最上面，
+             现场排查时第一眼就能看出问题出在数量还是单台。 -->
+        <UniformGrid Grid.Row="0" Rows="1" Margin="0,0,0,8">
+            <Border Style="{StaticResource WcsStatCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="{Binding DeviceCount}" Style="{StaticResource WcsStatValueStyle}" />
+                    <TextBlock Text="{lex:Loc Wcs.D.TotalDevices}" Style="{StaticResource WcsStatLabelStyle}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource WcsStatCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="{Binding OnlineText}" Style="{StaticResource WcsStatValueStyle}" />
+                    <TextBlock Text="{lex:Loc Wcs.D.OnlineDevices}" Style="{StaticResource WcsStatLabelStyle}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource WcsStatCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="{Binding FaultDeviceCount}" Style="{StaticResource WcsStatValueStyle}"
+                               Foreground="{DynamicResource Gp.Brush.Danger}" />
+                    <TextBlock Text="{lex:Loc Wcs.D.FaultDevices}" Style="{StaticResource WcsStatLabelStyle}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource WcsStatCardStyle}">
+                <StackPanel>
+                    <TextBlock Text="{Binding PropertyCount}" Style="{StaticResource WcsStatValueStyle}" />
+                    <TextBlock Text="{lex:Loc Wcs.D.DeviceProperties}" Style="{StaticResource WcsStatLabelStyle}" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- ===== 筛选：设备 + 读写方向 ===== -->
+        <Border Grid.Row="1" Style="{StaticResource WcsQueryPanelStyle}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{lex:Loc Wcs.F.Device}" VerticalAlignment="Center"
+                           Margin="0,0,8,0" FontSize="13"
+                           Foreground="{DynamicResource MaterialDesign.Brush.ForegroundLight}" />
+                <TextBox Width="180" VerticalAlignment="Center"
+                         Text="{Binding DeviceFilter, UpdateSourceTrigger=PropertyChanged}" />
+
+                <TextBlock Text="{lex:Loc Wcs.F.Direction}" VerticalAlignment="Center"
+                           Margin="20,0,8,0" FontSize="13"
+                           Foreground="{DynamicResource MaterialDesign.Brush.ForegroundLight}" />
+                <ComboBox Width="150" VerticalAlignment="Center"
+                          ItemsSource="{Binding DirectionOptions}"
+                          SelectedItem="{Binding DirectionFilter, Mode=TwoWay}"
+                          DisplayMemberPath="Text" />
+            </StackPanel>
+        </Border>
+
+        <common:WcsCrudView Grid.Row="2" />
+    </Grid>
+</UserControl>

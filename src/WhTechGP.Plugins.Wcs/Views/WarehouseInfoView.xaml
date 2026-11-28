@@ -1,0 +1,9 @@
+<UserControl x:Class="WhTechGP.Plugins.Wcs.Views.WarehouseInfoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:common="clr-namespace:WhTechGP.Plugins.Wcs.Common.Views"
+             TextElement.FontSize="{DynamicResource AppBaseFontSize}">
+    <!-- 仓库信息页的工具条比别的页多一个「流程设计」，由 WarehouseInfoViewModel 往
+         ExtraActions 里塞，WcsCrudView 的工具条会把它渲染出来，所以这层视图只需要包一层。 -->
+    <common:WcsCrudView />
+</UserControl>

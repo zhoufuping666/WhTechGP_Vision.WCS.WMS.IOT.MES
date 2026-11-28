@@ -1,0 +1,143 @@
+<Window x:Class="WhTechGP.Plugins.Wcs.Common.Views.WcsEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:lex="http://wpflocalizeextension.codeplex.com"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:common="clr-namespace:WhTechGP.Plugins.Wcs.Common"
+        Title="{Binding Title}"
+        Width="720" Height="600"
+        MinWidth="560" MinHeight="420"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        UseLayoutRounding="True"
+        Background="{DynamicResource Gp.Brush.Page}"
+        TextElement.FontSize="{DynamicResource AppBaseFontSize}">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/WhTechGP.Plugins.Wcs;component/Common/Themes/WcsStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- 一个表单字段行的渲染模板：按 Editor 类型切换输入控件。
+                 这样新增/编辑弹窗对 39 个页面是同一份实现，控件风格不会走样。
+                 表格里的标签在左、输入框在右（对齐文档的弹窗表单）。 -->
+            <DataTemplate x:Key="WcsFieldTemplate" DataType="{x:Type common:WcsEditFieldItem}">
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 标签：右对齐；必填字段前面加红星 -->
+                    <StackPanel Grid.Column="0"
+                                Orientation="Horizontal"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Margin="0,0,10,0">
+                        <TextBlock Text="*"
+                                   Margin="0,0,3,0"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource Gp.Brush.Danger}"
+                                   Visibility="{Binding Field.IsRequired, Converter={StaticResource WcsBoolToVisibility}}" />
+                        <TextBlock Text="{Binding Label}" Style="{StaticResource WcsFormLabelRightStyle}" />
+                    </StackPanel>
+
+                    <Grid Grid.Column="1">
+                        <!-- 文本 / 数值 -->
+                        <TextBox x:Name="ValueText"
+                                 Style="{StaticResource WcsTextBoxStyle}"
+                                 MinWidth="0"
+                                 Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
+                                 IsEnabled="{Binding Field.IsReadOnly, Converter={StaticResource InverseBooleanConverter}}" />
+
+                        <!-- 下拉：可见性由代码后置按 Editor 类型设置，避免多重 DataTrigger 冲突 -->
+                        <ComboBox x:Name="OptionCombo"
+                                  Style="{StaticResource WcsComboBoxStyle}"
+                                  MinWidth="0"
+                                  ItemsSource="{Binding Options}"
+                                  SelectedItem="{Binding SelectedOption, Mode=TwoWay}"
+                                  DisplayMemberPath="Text"
+                                  Visibility="Collapsed" />
+
+                        <!-- 布尔：编辑态开关可交互。
+                             文案跟着开关走——固定显示「是」在关闭状态下是自相矛盾的。 -->
+                        <StackPanel Orientation="Horizontal">
+                            <CheckBox x:Name="BoolCheck"
+                                      IsChecked="{Binding BoolValue, Mode=TwoWay}"
+                                      Style="{StaticResource WcsSwitchEditStyle}"
+                                      Visibility="Collapsed" />
+
+                            <TextBlock x:Name="BoolText"
+                                       Margin="8,0,0,0"
+                                       VerticalAlignment="Center"
+                                       FontSize="13"
+                                       Visibility="Collapsed">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.TextSecondary}" />
+                                        <Setter Property="Text" Value="{lex:Loc Wcs.V.No}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding BoolValue}" Value="True">
+                                                <Setter Property="Text" Value="{lex:Loc Wcs.V.Yes}" />
+                                                <Setter Property="Foreground" Value="{DynamicResource Gp.Brush.Primary}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ===== 表单区（白卡片） ===== -->
+        <Border Grid.Row="0" Style="{StaticResource WcsCardStyle}" Padding="20,18">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ItemsControl x:Name="ItemsHost" ItemsSource="{Binding Items}" ItemTemplate="{StaticResource WcsFieldTemplate}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <!-- 单列铺满：WCS 字段标签长短差异大（「上位编码」vs「最小充电电量」），
+                                 两列布局会把标签挤断行，读起来更费劲。 -->
+                            <StackPanel Orientation="Vertical" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <!-- ===== 校验错误 ===== -->
+        <Border Grid.Row="1"
+                Margin="0,10,0,0"
+                Padding="10,7"
+                CornerRadius="{StaticResource WcsCorner}"
+                Background="{DynamicResource Gp.Brush.DangerBg}"
+                BorderBrush="{DynamicResource Gp.Brush.DangerBorder}"
+                BorderThickness="1"
+                Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}">
+            <TextBlock Text="{Binding ErrorMessage}"
+                       TextWrapping="Wrap"
+                       FontSize="13"
+                       Foreground="{DynamicResource Gp.Brush.Danger}" />
+        </Border>
+
+        <!-- ===== 底部按钮：右对齐「取消 / 确定」 ===== -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="{lex:Loc Wcs.A.Cancel}"
+                    Command="{Binding CancelCommand}"
+                    Style="{StaticResource WcsDialogCancelButtonStyle}"
+                    Margin="0,0,10,0" />
+            <Button Content="{lex:Loc Wcs.A.Save}"
+                    Command="{Binding ConfirmCommand}"
+                    Style="{StaticResource WcsToolButtonPrimarySolidStyle}" />
+        </StackPanel>
+    </Grid>
+</Window>

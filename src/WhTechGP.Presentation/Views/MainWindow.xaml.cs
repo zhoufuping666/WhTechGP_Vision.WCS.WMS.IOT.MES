@@ -165,7 +165,8 @@ public partial class MainWindow : Window
         if (ViewModel is not { } vm) return;
 
         var width = WorkspaceGrid.ColumnDefinitions[0].ActualWidth;
-        if (width >= 160) vm.SidebarWidth = width;
+        // 低于 MinSidebarWidth 时不落盘：6 字菜单项在那里放不下。
+        if (width >= MainViewModel.MinSidebarWidth) vm.SidebarWidth = width;
     }
 
     /// <summary>
