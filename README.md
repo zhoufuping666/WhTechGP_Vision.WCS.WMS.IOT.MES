@@ -10,6 +10,7 @@
 - 首次启动起 15 天免费试用；84 个自有 DLL/EXE 全部经 .NET Reactor 加固。
 - 功能说明与截图：[软件功能说明与推广手册.md](gitee-showcase/软件功能说明与推广手册.md)；发布与验证数据：[RELEASE_NOTES_15d.md](release/RELEASE_NOTES_15d.md)；试用条款：[TRIAL_LICENSE.md](TRIAL_LICENSE.md)。
 - 默认账号 `admin` / `admin123`；到期后在授权窗口复制机器码联系 948478835@qq.com 解锁。
+- GitHub 下载页：<https://github.com/zhoufuping666/WhTechGP_Vision.WCS.WMS.IOT.MES/releases/tag/v15d-20261128>
 
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)

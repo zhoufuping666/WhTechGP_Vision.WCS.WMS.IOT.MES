@@ -94,6 +94,7 @@ c4da63e640d01fc676038fd0ffc8de8045f27303e2b03e961f4865fae42fbb85  WhTechGP_Trial
 - 邮箱：948478835@qq.com
 - 微信公众号：雯桦科技（后台回复「演示」获取支持）
 - GitHub 镜像：<https://github.com/zhoufuping666/WhTechGP_Vision.WCS.WMS.IOT.MES>
+- GitHub 下载页：<https://github.com/zhoufuping666/WhTechGP_Vision.WCS.WMS.IOT.MES/releases/tag/v15d-20261128>
 
 ---
 
