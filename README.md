@@ -6,8 +6,9 @@
 
 ## 15 天免费试用版（2026-11-28）
 
-- 下载：[WhTechGP_Trial15_20261128.zip](release/WhTechGP_Trial15_20261128.zip)（92.6 MB，SHA-256 `c4da63e640d01fc676038fd0ffc8de8045f27303e2b03e961f4865fae42fbb85`）
+- 下载：[WhTechGP_Trial15_20261128.zip](release/WhTechGP_Trial15_20261128.zip)（92.6 MB，SHA-256 `cd97fb6da5e6b4a6742172b5042e2822fffaa47febfd559aa6972fb3b5ed18c0`）
 - 首次启动起 15 天免费试用；84 个自有 DLL/EXE 全部经 .NET Reactor 加固。
+- 单实例运行：同一台电脑同时只能启动一个实例，重复启动会提示并退出（内核级互斥锁，进程崩溃后自动释放）。
 - 功能说明与截图：[软件功能说明与推广手册.md](gitee-showcase/软件功能说明与推广手册.md)；发布与验证数据：[RELEASE_NOTES_15d.md](release/RELEASE_NOTES_15d.md)；试用条款：[TRIAL_LICENSE.md](TRIAL_LICENSE.md)。
 - 默认账号 `admin` / `admin123`；到期后在授权窗口复制机器码联系 948478835@qq.com 解锁。
 - GitHub 下载页：<https://github.com/zhoufuping666/WhTechGP_Vision.WCS.WMS.IOT.MES/releases/tag/v15d-20261128>

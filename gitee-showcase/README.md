@@ -67,6 +67,7 @@
 - WCS / WMS / MES / IoT 五个子系统的界面与演示数据
 - 26 个视觉行业方案、10 类演示图片、虚拟相机与虚拟轴卡插件
 - SQLite 本地库、登录权限、插件管理、日志审计
+- 15 天试用闸门与整机单实例运行锁（同一电脑只跑一个实例）
 
 **不包含**：
 - 框架与业务源码（随商业交付提供）
@@ -78,7 +79,7 @@
 发布文件**未做代码签名**——Windows 可能提示未知发布者，请自行核对 SHA-256 后再运行：
 
 ```
-c4da63e640d01fc676038fd0ffc8de8045f27303e2b03e961f4865fae42fbb85  WhTechGP_Trial15_20261128.zip
+cd97fb6da5e6b4a6742172b5042e2822fffaa47febfd559aa6972fb3b5ed18c0  WhTechGP_Trial15_20261128.zip
 ```
 
 更详细的验证数据与已知边界见 [`release/RELEASE_NOTES_15d.md`](../release/RELEASE_NOTES_15d.md)。

@@ -19,6 +19,7 @@ using WhTechGP.Application.ViewModels;
 using WhTechGP.Core;
 using WhTechGP.Core.Licensing;
 using WhTechGP.Core.Localization;
+using WhTechGP.Core.Threading;
 using WhTechGP.Docking.ViewModels;
 using WhTechGP.Infrastructure;
 using WhTechGP.Infrastructure.Data;
@@ -45,6 +46,12 @@ public partial class App : System.Windows.Application
     private FileLoggerProvider? _fileLogger;
     private ILogger<App>? _logger;
     private string _logDirectory = string.Empty;
+
+    /// <summary>
+    /// 单实例运行锁：必须 alive 到进程退出，不能放进 using 临时变量。
+    /// 详见 <see cref="SingleInstanceGuard"/>。
+    /// </summary>
+    private SingleInstanceGuard? _singleInstanceGuard;
 
     /// <summary>
     /// 启动自检模式：命令行含 <c>--selfcheck</c> 时启用。
@@ -191,6 +198,33 @@ public partial class App : System.Windows.Application
         });
 
         _logger = _loggerFactory.CreateLogger<App>();
+
+        // 3.2 单实例闸门：在插件加载、数据库初始化、相机/PLC 连接之前拦截。
+        //     一台电脑同时只跑一个实例，避免两个进程抢同一个硬件端口、写同一份配置。
+        _singleInstanceGuard = new SingleInstanceGuard();
+        if (!_singleInstanceGuard.TryAcquire())
+        {
+            _logger.LogWarning("检测到已有 WhTechGP 实例，当前实例退出（作用域 {Scope}）",
+                _singleInstanceGuard.Scope);
+
+            // 无人值守模式静默退出（退出码由调用方判定），避免MessageBox卡住自动化流程；
+            // 正常启动必须给出明确提示，否则用户会以为程序「点了没反应」。
+            if (!_selfCheck && !_shotUi && !_shotShell && !_dumpMenus && !_clickNav)
+            {
+                var previousShutdownMode = ShutdownMode;
+                ShutdownMode = ShutdownMode.OnExplicitShutdown;
+                MessageBox.Show(
+                    "WhTechGP 已经在运行。\n一台电脑同时只能启动一个实例，请先关闭已打开的程序。",
+                    "重复启动", MessageBoxButton.OK, MessageBoxImage.Information);
+                ShutdownMode = previousShutdownMode;
+            }
+
+            Shutdown();
+            return;
+        }
+
+        _logger.LogInformation("单实例闸门：已获取运行锁（作用域 {Scope}）",
+            _singleInstanceGuard.Scope);
 
         // 3.5 15 天试用闸门：在插件加载和登录窗口之前判定，
         //     到期后必须输入正式授权码才能进入软件。无人值守自检/出图模式不受限。
@@ -5931,6 +5965,7 @@ public partial class App : System.Windows.Application
 
             _fileLogger?.Dispose();
             _loggerFactory?.Dispose();
+            _singleInstanceGuard?.Dispose();
         }
 
         base.OnExit(e);
